@@ -38,9 +38,6 @@ import OVIEDO_ROUGH from './assets/pbr/oviedo_rough.jpg';
 import DALTON_DIFF from './assets/pbr/dalton_diff.jpg';
 import DALTON_NOR from './assets/pbr/dalton_nor.jpg';
 import DALTON_ROUGH from './assets/pbr/dalton_rough.jpg';
-import RIVIERA_DIFF from './assets/pbr/riviera_diff.jpg';
-import RIVIERA_NOR from './assets/pbr/riviera_nor.jpg';
-import RIVIERA_ROUGH from './assets/pbr/riviera_rough.jpg';
 
 const LOADER = (() => {
   const el = document.getElementById('loader'), fill = document.getElementById('ld-fill'), msg = document.getElementById('ld-msg'), pct = document.getElementById('ld-pct');
@@ -3183,11 +3180,6 @@ lazyProp(FM, 'sofaDalton',     () => {      // Dalton: real macro-extracted chun
   m.userData = { linGain:1.32, sheenMix:.28 };
   return m;
 });
-lazyProp(FM, 'sofaRiviera',    () => {      // Riviera: high-res 512px macro-extracted silky micro-velvet with brushed nap clouding & luminous grazing sheen
-  const m = new THREE.MeshPhysicalMaterial({ color:0x91977f, map:scanTex(RIVIERA_DIFF, 5.5, 5.5, true), normalMap:scanTex(RIVIERA_NOR, 5.5, 5.5), normalScale:new THREE.Vector2(.58, .58), roughnessMap:scanTex(RIVIERA_ROUGH, 5.5, 5.5), roughness:.84, diffuseRoughness:.74, sheen:1.0, sheenRoughness:.30, sheenColor:0xd4dcc8 });
-  m.userData = { linGain:1.36, sheenMix:.56 };
-  return m;
-});
 lazyProp(FM, 'mirelBack',      () => new THREE.MeshStandardMaterial({ color:0xb9a597, roughness:.9, bumpMap:wovenTex, bumpScale:.3 }));
 lazyProp(FM, 'mirelBackDark',  () => new THREE.MeshStandardMaterial({ color:0x8c7f78, roughness:.9, bumpMap:wovenTex, bumpScale:.3 }));
 lazyProp(FM, 'mirelOak',       () => { const m = makeMirelOakMaps(); return new THREE.MeshPhysicalMaterial({ color:0xffffff, roughness:.80, map:m.map, normalMap:m.normal, normalScale:new THREE.Vector2(.38, .38), roughnessMap:m.rough, diffuseRoughness:.46, clearcoat:.06, clearcoatRoughness:.55, ior:1.48, envMapIntensity:.92 }); });
@@ -3309,7 +3301,7 @@ function sofaKivik() {
   // IKEA KIVIK 3-seat (product photo + catalogue): 228 × 95, h 83, seat 180 × 60 at h 45. Boxy full-depth arms 24 cm
   // wide with flat tops (h ~60 from the photo, not published), a plain upholstered base, two 90 cm seat cushions, two tall back
   // cushions leaning on a low back frame, piped seams everywhere, small black block feet under the arms.
-  const sx1 = SOFA_RIGHT_X, sx0 = sx1 - 228, by = SOFA_BACK_Y, D = 95, fy = by + D, F = fabric(CHOICE.sofaColor.startsWith('dalton') ? FM.sofaDalton : CHOICE.sofaColor.startsWith('riviera') ? FM.sofaRiviera : FM.sofaOviedo), n0 = G.furniture.children.length, mid = (sx0 + sx1) / 2;
+  const sx1 = SOFA_RIGHT_X, sx0 = sx1 - 228, by = SOFA_BACK_Y, D = 95, fy = by + D, F = fabric(CHOICE.sofaColor.startsWith('dalton') ? FM.sofaDalton : FM.sofaOviedo), n0 = G.furniture.children.length, mid = (sx0 + sx1) / 2;
   const PF = FM.pipeWhite;                                                         // cream-white contrast piping on all covers
   const H0 = 2.5, AH = 60;
   for (const [a, b] of [[sx0, sx0 + 24], [sx1 - 24, sx1]]) {
@@ -3526,11 +3518,9 @@ const ALEA_COLORS = [
 ];
 const PIPE_SW = 'inset 0 0 0 3px #ede6d6, inset 0 0 0 4px rgba(0,0,0,.18)';
 const KIVIK_COLORS = [
-  ['oviedo18',  'Oviedo 18 · olive chenille velvet',      '#6e6f53'],
-  ['oviedo24',  'Oviedo 24 · sand taupe chenille velvet', '#a89d8a'],
-  ['riviera37', 'Riviera 37 · sage micro-velvet',         '#91977f'],
-  ['dalton28',  'Dalton 28 · olive bouclé',               '#5d5d4b'],
-  ['dalton04',  'Dalton 04 · oatmeal bouclé',             '#c5bdac'],
+  ['dalton28', 'Dalton 28 · olive bouclé',               '#5d5d4b'],
+  ['oviedo24', 'Oviedo 24 · sand taupe chenille velvet', '#a89d8a'],
+  ['oviedo18', 'Oviedo 18 · olive chenille velvet',      '#6e6f53'],
 ].map(([id, name, hex]) => [id, `${name} · cream-white piping`, hex, PIPE_SW]);
 const SOFA_COLORS = [...ALEA_COLORS, ...KIVIK_COLORS];
 const _white = new THREE.Color(0xffffff);
