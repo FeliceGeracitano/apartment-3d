@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/src/style.css">
+<style>
+  /* Critical inline styles so the architectural loader paints at t=0ms with zero blank flash */
+  #loader{position:fixed;inset:0;z-index:99;display:grid;place-items:center;
+    background:#e6e9e7 radial-gradient(circle at 50% 42%,rgba(45,108,94,.08),transparent 58%);
+    background-image:linear-gradient(rgba(26,33,31,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(26,33,31,.04) 1px,transparent 1px),radial-gradient(circle at 50% 42%,rgba(45,108,94,.08),transparent 58%);
+    background-size:28px 28px,28px 28px,100% 100%;background-position:center;color:#1a211f;
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
+  @media (prefers-color-scheme:dark){#loader{background-color:#111614;color:#e5ebe8;
+    background-image:linear-gradient(rgba(229,235,232,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(229,235,232,.04) 1px,transparent 1px),radial-gradient(circle at 50% 42%,rgba(114,194,174,.11),transparent 58%)}}
+  #loader.done{opacity:0;transform:scale(1.02);pointer-events:none}
+  .ld-card{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(336px,calc(100% - 48px));text-align:center;
+    padding:28px 26px 24px;border-radius:18px;background:rgba(255,255,255,.58);border:1px solid rgba(26,33,31,.09);
+    box-shadow:0 18px 48px rgba(17,24,22,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  @media (prefers-color-scheme:dark){.ld-card{background:rgba(20,27,24,.72);border-color:rgba(229,235,232,.1);box-shadow:0 20px 56px rgba(0,0,0,.42)}}
+  .ld-plan{width:176px;height:144px;overflow:visible;filter:drop-shadow(0 6px 14px rgba(45,108,94,.12))}
+  .ld-plan path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ld-plan .outer{stroke-width:22;opacity:.92;stroke-dasharray:4600;stroke-dashoffset:4600;animation:ld-draw 1.35s cubic-bezier(.22,1,.36,1) forwards}
+  .ld-plan .inner{stroke-width:11;opacity:.38;stroke-dasharray:2600;stroke-dashoffset:2600;animation:ld-draw 1.25s .22s cubic-bezier(.22,1,.36,1) forwards}
+  .ld-plan .accent{stroke:#2d6c5e;stroke-width:18;opacity:.95;stroke-dasharray:900;stroke-dashoffset:900;animation:ld-draw 1.05s .4s cubic-bezier(.22,1,.36,1) forwards}
+  .ld-plan .pulse{fill:#2d6c5e;stroke:none;opacity:0;animation:ld-dot 1.6s .55s ease-in-out infinite}
+  @media (prefers-color-scheme:dark){.ld-plan .accent{stroke:#72c2ae}.ld-plan .pulse{fill:#72c2ae}}
+  @keyframes ld-draw{to{stroke-dashoffset:0}}
+  @keyframes ld-dot{0%,100%{opacity:.2;transform:scale(.85)}50%{opacity:.95;transform:scale(1.15)}}
+  .ld-track{width:100%;height:3.5px;border-radius:99px;background:rgba(128,140,135,.22);overflow:hidden;position:relative}
+  .ld-fill{position:absolute;inset:0 auto 0 0;width:14%;border-radius:99px;background:linear-gradient(90deg,#2d6c5e,#4ca892);
+    transition:width .32s cubic-bezier(.22,1,.36,1);animation:ld-trickle 2.4s ease-out forwards;overflow:hidden}
+  .ld-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:translateX(-100%);animation:ld-sheen 1.4s ease-in-out infinite}
+  @media (prefers-color-scheme:dark){.ld-fill{background:linear-gradient(90deg,#4ea38f,#8ce0cb)}}
+  @keyframes ld-trickle{0%{width:8%}100%{width:32%}}
+  @keyframes ld-sheen{to{transform:translateX(200%)}}
+  .ld-meta{display:flex;justify-content:space-between;width:100%;margin-top:-10px;font:11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;opacity:.68;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion:reduce){.ld-plan path{animation:none;stroke-dashoffset:0}.ld-plan .pulse,.ld-fill,.ld-fill::after{animation:none}#loader{transition:opacity .2s ease}}
+</style>
+</head>
+<body>
+
+<div id="loader" role="status" aria-live="polite" aria-label="Caricamento modello 3D">
+  <div class="ld-card">
+    <svg class="ld-plan" viewBox="-70 -75 1290 1015" aria-hidden="true">
+      <path class="outer" d="M-50 -56 H1114 V913 H506 V551 H-50 Z"/>
+      <path class="accent" d="M1114 573 H1189 V833 H1114"/>
+      <path class="inner" d="M360 -5 V531 M360 286 H506 M360 424 H506 M530 -6 V517 M530 278 H1064 M687 -6 V278 M556 693 H711 M711 285 V863"/>
+      <circle class="pulse" cx="890" cy="610" r="24" style="transform-box:fill-box;transform-origin:center"/>
+    </svg>
+    <div class="ld-track"><div id="ld-fill" class="ld-fill"></div></div>
+    <div class="ld-meta"><span id="ld-msg">Caricamento modello 3D…</span><span id="ld-pct">12%</span></div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="view" aria-label="Modello 3D dell'appartamento"></div>
+
+  <aside class="panel" id="panel">
+    <header class="ph">
+      <div>
+        <h1>Casa 3D</h1>
+        <p class="sub">Pianta in scala reale</p>
+      </div>
+      <button id="collapse" class="icon-btn" aria-expanded="true" aria-controls="pbody">Nascondi</button>
+    </header>
+    <div id="pbody" class="pbody">
+      <section>
+        <h2>Vista</h2>
+        <div class="seg" role="group" aria-label="Vista">
+          <button id="v-iso" class="on">3D</button>
+          <button id="v-top">Pianta</button>
+          <button id="v-walk">Cammina</button>
+          <button id="v-reset">Ripristina</button>
+        </div>
+      </section>
+      <section>
+        <h2>Luce</h2>
+        <div class="seg" role="group" aria-label="Luce">
+          <button id="l-day" class="on">Giorno</button>
+          <button id="l-night">Notte</button>
+        </div>
+        <p id="night-tip" hidden style="margin:6px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted)">Clic su una lampada per accenderla o spegnerla.</p>
+        <label class="sunrow" id="lt-row" for="lt" hidden><span>Lampadine · <b id="lt-lbl">2700 K · bianco caldo</b></span>
+          <input type="range" id="lt" min="0" max="5" step="1" value="1" aria-label="Temperatura di colore delle lampadine"></label>
+        <label class="sunrow" id="sun-row" for="sun"><span>Sole · <b id="sun-lbl">ore 10</b></span>
+          <input type="range" id="sun" min="0" max="100" value="30" aria-label="Posizione del sole"></label>
+      </section>
+      <section>
+        <h2>Generale</h2>
+        <div class="toggles two">
+          <label class="tg"><input type="checkbox" id="t-labels" checked> Etichette</label>
+          <label class="tg"><input type="checkbox" id="t-fix" checked> Arredi fissi</label>
+          <label class="tg"><input type="checkbox" id="t-furn" checked> Mobili</label>
+          <label class="tg"><input type="checkbox" id="t-ceil" checked> Soffitti</label>
+          <label class="tg"><input type="checkbox" id="t-hvac" checked> Clima e VMC</label>
+          <label class="tg"><input type="checkbox" id="t-plan"> Linee disegno</label>
+          <label class="tg"><input type="checkbox" id="t-grid"> Griglia 1 m</label>
+        </div>
+        <div class="grow"><span>Porte</span>
+          <div class="seg" role="group" aria-label="Porte">
+            <button id="d-open" class="on">Aperte</button>
+            <button id="d-closed">Chiuse</button>
+          </div></div>
+        <div class="grow"><span>Pareti</span>
+          <div class="seg" role="group" aria-label="Altezza pareti">
+            <button id="c-full" class="on">Piene</button>
+            <button id="c-cut">Sezione 1,20 m</button>
+          </div></div>
+      </section>
+      <section class="rooms">
+        <h2 class="rh">Stanze · <span id="rooms-ctx">tutta la casa</span><button id="rooms-all" class="mini" type="button" title="Mostra le opzioni di tutte le stanze">Tutte</button></h2>
+        <p id="rooms-none" class="rnone" hidden></p>
+        <details class="room" data-room="sogg"><summary>Soggiorno <span class="rsum" id="rsum-sogg"></span></summary><div class="fsel" id="room-sogg"></div>
+          <label class="sunrow" id="ld-row" for="ld" hidden style="margin:0 0 12px"><span>Dimmer luci soggiorno · <b id="ld-lbl">100%</b></span>
+            <input type="range" id="ld" min="0" max="100" step="5" value="100" aria-label="Intensità luci soggiorno"></label></details>
+        <details class="room" data-room="pranzo"><summary>Zona pranzo <span class="rsum" id="rsum-pranzo"></span></summary><div class="fsel" id="room-pranzo"></div></details>
+        <details class="room" data-room="cucina"><summary>Cucina <span class="rsum" id="rsum-cucina"></span></summary><div class="fsel" id="room-cucina"></div></details>
+        <details class="room" data-room="cam1"><summary>Camera 1 <span class="rsum" id="rsum-cam1"></span></summary><div class="fsel" id="room-cam1"></div></details>
+      </section>
+      <details id="checks">
+        <summary>Verifica superfici <span id="chk-sum" class="chip">–</span></summary>
+        <div class="tblwrap"><table>
+          <thead><tr><th>Stanza</th><th class="n">Modello</th><th class="n">Disegno</th><th class="n">Δ</th></tr></thead>
+          <tbody id="chk-body"></tbody>
+        </table></div>
+        <p class="note">Le superfici del modello sono calcolate dai pavimenti 3D. La superficie della lavanderia nel disegno include le soglie delle due porte scorrevoli (140 × 138).</p>
+      </details>
+      <p class="hint">Trascina per ruotare · tasto destro o due dita per spostare · rotella o pizzico per lo zoom. Passa sopra una stanza per vederne le misure. Clic su una porta per aprirla o chiuderla.</p>
+    </div>
+  </aside>
+
+  <div id="info" class="info" hidden></div>
+  <div id="walkhint" class="walkhint" hidden><span id="walktext">W A S D per muoverti · mouse per guardarti intorno · rotella per la visuale · tasto destro per misurare · tasto sinistro sulle porte per aprirle o chiuderle e, di notte, sulle lampade per accenderle o spegnerle (o per annullare la misura) · Esc per mettere in pausa</span><button id="walk-measure" hidden>Misura</button><button id="walk-clear" hidden>Annulla misura</button><button id="walk-exit" hidden>Esci</button></div>
+  <div id="pausehint" class="walkhint" hidden>In pausa · clicca sulla scena per riprendere</div>
+  <div id="mread" class="mread" hidden></div>
+  <div id="joy" class="joy" hidden><i id="joyknob"></i></div>
+  <div id="cross" class="crosshair" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="gi-pill" class="gi-pill" role="status" hidden><i class="gi-dot"></i><span id="gi-msg">Calcolo luce naturale…</span><span class="gi-bar"><i id="gi-fill"></i></span></div>
+  <div class="compass" title="Nord del disegno (alto della tavola)">
+    <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="needle">
+      <path class="n" d="M0 -15 L5 0 L-5 0 Z"/><path class="s" d="M0 15 L5 0 L-5 0 Z"/>
+      <text x="0" y="-16.5" text-anchor="middle" dy="0">N</text></g></svg>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
