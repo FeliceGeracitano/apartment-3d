@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Casa 3D</title>
+<title>Apartment 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -46,7 +46,7 @@
 </head>
 <body>
 
-<div id="loader" role="status" aria-live="polite" aria-label="Caricamento modello 3D">
+<div id="loader" role="status" aria-live="polite" aria-label="Loading 3D model">
   <div class="ld-card">
     <svg class="ld-plan" viewBox="-70 -75 1290 1015" aria-hidden="true">
       <path class="outer" d="M-50 -56 H1114 V913 H506 V551 H-50 Z"/>
@@ -55,96 +55,96 @@
       <circle class="pulse" cx="890" cy="610" r="24" style="transform-box:fill-box;transform-origin:center"/>
     </svg>
     <div class="ld-track"><div id="ld-fill" class="ld-fill"></div></div>
-    <div class="ld-meta"><span id="ld-msg">Caricamento modello 3D…</span><span id="ld-pct">12%</span></div>
+    <div class="ld-meta"><span id="ld-msg">Loading 3D model…</span><span id="ld-pct">12%</span></div>
   </div>
 </div>
 
 <div id="app">
-  <div id="view" aria-label="Modello 3D dell'appartamento"></div>
+  <div id="view" aria-label="Interactive 3D apartment model"></div>
 
   <aside class="panel" id="panel">
     <header class="ph">
       <div>
-        <h1>Casa 3D</h1>
-        <p class="sub">Pianta in scala reale</p>
+        <h1>Apartment 3D</h1>
+        <p class="sub">True-to-scale floor plan</p>
       </div>
-      <button id="collapse" class="icon-btn" aria-expanded="true" aria-controls="pbody">Nascondi</button>
+      <button id="collapse" class="icon-btn" aria-expanded="true" aria-controls="pbody">Hide</button>
     </header>
     <div id="pbody" class="pbody">
       <section>
-        <h2>Vista</h2>
-        <div class="seg" role="group" aria-label="Vista">
+        <h2>View</h2>
+        <div class="seg" role="group" aria-label="View">
           <button id="v-iso" class="on">3D</button>
-          <button id="v-top">Pianta</button>
-          <button id="v-walk">Cammina</button>
-          <button id="v-reset">Ripristina</button>
+          <button id="v-top">Plan</button>
+          <button id="v-walk">Walk</button>
+          <button id="v-reset">Reset</button>
         </div>
       </section>
       <section>
-        <h2>Luce</h2>
-        <div class="seg" role="group" aria-label="Luce">
-          <button id="l-day" class="on">Giorno</button>
-          <button id="l-night">Notte</button>
+        <h2>Light</h2>
+        <div class="seg" role="group" aria-label="Light">
+          <button id="l-day" class="on">Day</button>
+          <button id="l-night">Night</button>
         </div>
-        <p id="night-tip" hidden style="margin:6px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted)">Clic su una lampada per accenderla o spegnerla.</p>
-        <label class="sunrow" id="lt-row" for="lt" hidden><span>Lampadine · <b id="lt-lbl">2700 K · bianco caldo</b></span>
-          <input type="range" id="lt" min="0" max="5" step="1" value="1" aria-label="Temperatura di colore delle lampadine"></label>
-        <label class="sunrow" id="sun-row" for="sun"><span>Sole · <b id="sun-lbl">ore 10</b></span>
-          <input type="range" id="sun" min="0" max="100" value="30" aria-label="Posizione del sole"></label>
+        <p id="night-tip" hidden style="margin:6px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted)">Click a lamp to switch it on or off.</p>
+        <label class="sunrow" id="lt-row" for="lt" hidden><span>Bulbs · <b id="lt-lbl">2700 K · warm white</b></span>
+          <input type="range" id="lt" min="0" max="5" step="1" value="1" aria-label="Bulb colour temperature"></label>
+        <label class="sunrow" id="sun-row" for="sun"><span>Sun · <b id="sun-lbl">10:00</b></span>
+          <input type="range" id="sun" min="0" max="100" value="30" aria-label="Sun position"></label>
       </section>
       <section>
-        <h2>Generale</h2>
+        <h2>General</h2>
         <div class="toggles two">
-          <label class="tg"><input type="checkbox" id="t-labels" checked> Etichette</label>
-          <label class="tg"><input type="checkbox" id="t-fix" checked> Arredi fissi</label>
-          <label class="tg"><input type="checkbox" id="t-furn" checked> Mobili</label>
-          <label class="tg"><input type="checkbox" id="t-ceil" checked> Soffitti</label>
-          <label class="tg"><input type="checkbox" id="t-hvac" checked> Clima e VMC</label>
-          <label class="tg"><input type="checkbox" id="t-plan"> Linee disegno</label>
-          <label class="tg"><input type="checkbox" id="t-grid"> Griglia 1 m</label>
+          <label class="tg"><input type="checkbox" id="t-labels" checked> Labels</label>
+          <label class="tg"><input type="checkbox" id="t-fix" checked> Fixed fittings</label>
+          <label class="tg"><input type="checkbox" id="t-furn" checked> Furniture</label>
+          <label class="tg"><input type="checkbox" id="t-ceil" checked> Ceilings</label>
+          <label class="tg"><input type="checkbox" id="t-hvac" checked> HVAC &amp; HRV</label>
+          <label class="tg"><input type="checkbox" id="t-plan"> Plan lines</label>
+          <label class="tg"><input type="checkbox" id="t-grid"> 1 m grid</label>
         </div>
-        <div class="grow"><span>Porte</span>
-          <div class="seg" role="group" aria-label="Porte">
-            <button id="d-open" class="on">Aperte</button>
-            <button id="d-closed">Chiuse</button>
+        <div class="grow"><span>Doors</span>
+          <div class="seg" role="group" aria-label="Doors">
+            <button id="d-open" class="on">Open</button>
+            <button id="d-closed">Closed</button>
           </div></div>
-        <div class="grow"><span>Pareti</span>
-          <div class="seg" role="group" aria-label="Altezza pareti">
-            <button id="c-full" class="on">Piene</button>
-            <button id="c-cut">Sezione 1,20 m</button>
+        <div class="grow"><span>Walls</span>
+          <div class="seg" role="group" aria-label="Wall height">
+            <button id="c-full" class="on">Full</button>
+            <button id="c-cut">Cut 1.20 m</button>
           </div></div>
       </section>
       <section class="rooms">
-        <h2 class="rh">Stanze · <span id="rooms-ctx">tutta la casa</span><button id="rooms-all" class="mini" type="button" title="Mostra le opzioni di tutte le stanze">Tutte</button></h2>
+        <h2 class="rh">Rooms · <span id="rooms-ctx">whole flat</span><button id="rooms-all" class="mini" type="button" title="Show options for all rooms">All</button></h2>
         <p id="rooms-none" class="rnone" hidden></p>
-        <details class="room" data-room="sogg"><summary>Soggiorno <span class="rsum" id="rsum-sogg"></span></summary><div class="fsel" id="room-sogg"></div>
-          <label class="sunrow" id="ld-row" for="ld" hidden style="margin:0 0 12px"><span>Dimmer luci soggiorno · <b id="ld-lbl">100%</b></span>
-            <input type="range" id="ld" min="0" max="100" step="5" value="100" aria-label="Intensità luci soggiorno"></label></details>
-        <details class="room" data-room="pranzo"><summary>Zona pranzo <span class="rsum" id="rsum-pranzo"></span></summary><div class="fsel" id="room-pranzo"></div></details>
-        <details class="room" data-room="cucina"><summary>Cucina <span class="rsum" id="rsum-cucina"></span></summary><div class="fsel" id="room-cucina"></div></details>
-        <details class="room" data-room="cam1"><summary>Camera 1 <span class="rsum" id="rsum-cam1"></span></summary><div class="fsel" id="room-cam1"></div></details>
+        <details class="room" data-room="sogg"><summary>Living room <span class="rsum" id="rsum-sogg"></span></summary><div class="fsel" id="room-sogg"></div>
+          <label class="sunrow" id="ld-row" for="ld" hidden style="margin:0 0 12px"><span>Living room dimmer · <b id="ld-lbl">100%</b></span>
+            <input type="range" id="ld" min="0" max="100" step="5" value="100" aria-label="Living room light intensity"></label></details>
+        <details class="room" data-room="pranzo"><summary>Dining area <span class="rsum" id="rsum-pranzo"></span></summary><div class="fsel" id="room-pranzo"></div></details>
+        <details class="room" data-room="cucina"><summary>Kitchen <span class="rsum" id="rsum-cucina"></span></summary><div class="fsel" id="room-cucina"></div></details>
+        <details class="room" data-room="cam1"><summary>Bedroom 1 <span class="rsum" id="rsum-cam1"></span></summary><div class="fsel" id="room-cam1"></div></details>
       </section>
       <details id="checks">
-        <summary>Verifica superfici <span id="chk-sum" class="chip">–</span></summary>
+        <summary>Area check <span id="chk-sum" class="chip">–</span></summary>
         <div class="tblwrap"><table>
-          <thead><tr><th>Stanza</th><th class="n">Modello</th><th class="n">Disegno</th><th class="n">Δ</th></tr></thead>
+          <thead><tr><th>Room</th><th class="n">Model</th><th class="n">Plan</th><th class="n">Δ</th></tr></thead>
           <tbody id="chk-body"></tbody>
         </table></div>
-        <p class="note">Le superfici del modello sono calcolate dai pavimenti 3D. La superficie della lavanderia nel disegno include le soglie delle due porte scorrevoli (140 × 138).</p>
+        <p class="note">Model areas are computed from the 3D floors. The laundry area in the plan includes the thresholds of the two pocket doors (140 × 138).</p>
       </details>
-      <p class="hint">Trascina per ruotare · tasto destro o due dita per spostare · rotella o pizzico per lo zoom. Passa sopra una stanza per vederne le misure. Clic su una porta per aprirla o chiuderla.</p>
+      <p class="hint">Drag to rotate · right-click or two fingers to pan · scroll or pinch to zoom. Hover over a room to see its measurements. Click a door to open or close it.</p>
     </div>
   </aside>
 
   <div id="info" class="info" hidden></div>
-  <div id="walkhint" class="walkhint" hidden><span id="walktext">W A S D per muoverti · mouse per guardarti intorno · rotella per la visuale · tasto destro per misurare · tasto sinistro sulle porte per aprirle o chiuderle e, di notte, sulle lampade per accenderle o spegnerle (o per annullare la misura) · Esc per mettere in pausa</span><button id="walk-measure" hidden>Misura</button><button id="walk-clear" hidden>Annulla misura</button><button id="walk-exit" hidden>Esci</button></div>
-  <div id="pausehint" class="walkhint" hidden>In pausa · clicca sulla scena per riprendere</div>
+  <div id="walkhint" class="walkhint" hidden><span id="walktext">W A S D to move · mouse to look around · scroll to adjust FOV · right-click to measure · left-click on doors to open or close and, at night, on lamps to toggle (or to cancel a measurement) · Esc to pause</span><button id="walk-measure" hidden>Measure</button><button id="walk-clear" hidden>Clear</button><button id="walk-exit" hidden>Exit</button></div>
+  <div id="pausehint" class="walkhint" hidden>Paused · click the scene to resume</div>
   <div id="mread" class="mread" hidden></div>
   <div id="joy" class="joy" hidden><i id="joyknob"></i></div>
   <div id="cross" class="crosshair" hidden></div>
   <div id="toast" class="toast" role="status" hidden></div>
-  <div id="gi-pill" class="gi-pill" role="status" hidden><i class="gi-dot"></i><span id="gi-msg">Calcolo luce naturale…</span><span class="gi-bar"><i id="gi-fill"></i></span></div>
-  <div class="compass" title="Nord del disegno (alto della tavola)">
+  <div id="gi-pill" class="gi-pill" role="status" hidden><i class="gi-dot"></i><span id="gi-msg">Computing natural light…</span><span class="gi-bar"><i id="gi-fill"></i></span></div>
+  <div class="compass" title="Plan north (top of the drawing)">
     <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="needle">
       <path class="n" d="M0 -15 L5 0 L-5 0 Z"/><path class="s" d="M0 15 L5 0 L-5 0 Z"/>
       <text x="0" y="-16.5" text-anchor="middle" dy="0">N</text></g></svg>

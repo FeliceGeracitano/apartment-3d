@@ -31,4 +31,3 @@ With **Bun**:
   GLSL shaders are compiled by WebGL in the browser at runtime.
 - There are no automated tests or linters. Check a change by running `npm run build` and looking at the result
   with `npm run preview`.
-- The interface text is in Italian.

@@ -48,13 +48,13 @@ const LOADER = (() => {
     gone = true;
     if (fill) { fill.style.animation = 'none'; fill.style.width = '100%'; }
     if (pct) pct.textContent = '100%';
-    if (msg) msg.textContent = 'Pronto';
+    if (msg) msg.textContent = 'Ready';
     requestAnimationFrame(() => requestAnimationFrame(() => {
       el.classList.add('done');
       setTimeout(() => el.remove(), 540);
     }));
   };
-  set(38, 'Preparazione materiali e luci…');
+  set(38, 'Preparing materials and lights…');
   return { set, step, done };
 })();
 
@@ -72,16 +72,16 @@ const PLAN = {
   slabPoly: [[-50,-56],[1114,-56],[1114,913],[506,913],[506,551],[-50,551]],
 
   rooms: [
-    { id:'bed1',  name:'Camera 1',   poly:R(0,354,0,531),        h:307, drawing:18.80, size:'354 × 531', floor:'parquet' },
-    { id:'bath1', name:'Bagno 1', poly:R(366,506,0,280.4),    h:282, drawing:3.93,  size:'140 × 281', floor:'greige' },
-    { id:'util',  name:'Lavanderia',  poly:R(366,506,292.4,418.5),h:282, drawing:1.93,  size:'140 × 126', floor:'tile', note:true },
-    { id:'corr',  name:'Disimpegno',  poly:R(366,506,430.5,531),  h:282, drawing:1.41,  size:'140 × 101', floor:'parquet' },
-    { id:'bath2', name:'Bagno 2', poly:[[556,-6.1],[681,-6.1],[681,270.4],[522,270.4],[522,151.5],[556,151.5]],
+    { id:'bed1',  name:'Bedroom 1',   poly:R(0,354,0,531),        h:307, drawing:18.80, size:'354 × 531', floor:'parquet' },
+    { id:'bath1', name:'Bathroom 1',  poly:R(366,506,0,280.4),    h:282, drawing:3.93,  size:'140 × 281', floor:'greige' },
+    { id:'util',  name:'Laundry',     poly:R(366,506,292.4,418.5),h:282, drawing:1.93,  size:'140 × 126', floor:'tile', note:true },
+    { id:'corr',  name:'Hallway',     poly:R(366,506,430.5,531),  h:282, drawing:1.41,  size:'140 × 101', floor:'parquet' },
+    { id:'bath2', name:'Bathroom 2',  poly:[[556,-6.1],[681,-6.1],[681,270.4],[522,270.4],[522,151.5],[556,151.5]],
       h:277, drawing:3.86, size:'125 / 159 × 277', floor:'travFloor', label:[601,200] },
-    { id:'bed2',  name:'Camera 2',   poly:R(693,1064,-6.1,270.4),h:297, drawing:10.26, size:'371 × 277', floor:'parquet' },
-    { id:'kit',   name:'Cucina',     poly:R(556,711,285.4,688),  h:282, drawing:6.24,  size:'155 × 403', floor:'parquet', label:[603,400] },
-    { id:'entry', name:'Ingresso',   poly:R(556,711,688,863),    h:270, drawing:2.71,  size:'155 × 175', floor:'parquet', label:[633,800] },
-    { id:'liv',   name:'Soggiorno',poly:R(711,1064,285.4,863), h:297, drawing:20.39, size:'353 × 578', floor:'parquet' },
+    { id:'bed2',  name:'Bedroom 2',   poly:R(693,1064,-6.1,270.4),h:297, drawing:10.26, size:'371 × 277', floor:'parquet' },
+    { id:'kit',   name:'Kitchen',     poly:R(556,711,285.4,688),  h:282, drawing:6.24,  size:'155 × 403', floor:'parquet', label:[603,400] },
+    { id:'entry', name:'Entrance',    poly:R(556,711,688,863),    h:270, drawing:2.71,  size:'155 × 175', floor:'parquet', label:[633,800] },
+    { id:'liv',   name:'Living room', poly:R(711,1064,285.4,863), h:297, drawing:20.39, size:'353 × 578', floor:'parquet' },
   ],
 
   // Straight walls: r=[x0,x1,y0,y1]; ops=[[from,to,bottom,top]] along the wall's long axis
@@ -1583,8 +1583,8 @@ const knurlMat = (() => {                                                // diam
 })();
 // Kitchen sink + tap finishes (Cucina menu): the owner's white ceramic / aged brass, or matte black for either.
 // Own materials, so the gola and door handles (same brass) are not affected.
-const SINK_FINISHES = [['white', 'Ceramica bianca', '#f4f3ef']];          // chosen: white undermount sink, matt black mixer
-const TAP_FINISHES = [['black', 'Nero opaco', '#1b1b1c']];
+const SINK_FINISHES = [['white', 'White ceramic', '#f4f3ef']];          // chosen: white undermount sink, matt black mixer
+const TAP_FINISHES = [['black', 'Matte black', '#1b1b1c']];
 const sinkMat = new THREE.MeshStandardMaterial({ color:0xfdfdfc, roughness:.25 });
 const sinkTrim = new THREE.MeshStandardMaterial({ color:0xc9cecd, roughness:.35, metalness:.25 });     // waste + overflow
 const tapMat = brassMat.clone(), tapLever = brassLever.clone(), tapKnurl = knurlMat.clone();
@@ -2510,7 +2510,7 @@ function buildFittings() {
 const goldMat = new THREE.MeshStandardMaterial({ color:0xd2ad62, roughness:.28, metalness:1, envMapIntensity:1.3 });
 const birdieBrassMat = new THREE.MeshStandardMaterial({ color:0xe5cf8e, roughness:.32, metalness:.88, envMapIntensity:1.15 });
 const blackHandleMat = new THREE.MeshStandardMaterial({ color:0x1a1b1c, roughness:.42, metalness:.38, envMapIntensity:.9 });
-const MIRROR_HANDLE_COLORS = [['gold','Oro','#e2cb88'], ['black','Nera','#1c1d1e']];
+const MIRROR_HANDLE_COLORS = [['gold','Gold','#e2cb88'], ['black','Black','#1c1d1e']];
 let DOORS_OPEN = true;                       // menu default for every door; a click on a door overrides it for that one
 const DOOR_OPEN = {};                        // per-door state: id → open?
 const doorOpen = id => DOOR_OPEN[id] ?? DOORS_OPEN;
@@ -2784,7 +2784,7 @@ function buildCeilings() {
   const fan = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .01, 32), M.slot);
   fan.rotation.z = Math.PI / 2; fan.position.set(wx(1118.5), .31, wz(816)); G.hvac.add(fan);
   { const cb = document.getElementById('t-ceil'); G.ceilings.visible = cb ? cb.checked : true; }
-  for (const r of PLAN.rooms) if (r.labelEl) r.labelEl.querySelector('i').textContent = 'h ' + ((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2).replace('.', ',');
+  for (const r of PLAN.rooms) if (r.labelEl) r.labelEl.querySelector('i').textContent = 'h ' + ((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2);
   batchGroup(G.ceilings); batchGroup(G.hvac);
 }
 
@@ -2794,7 +2794,7 @@ function setLabels(v) { G.labels.visible = v; G.labels.children.forEach(o => { o
 function buildLabels() {
   for (const r of PLAN.rooms) {
     const el = document.createElement('div'); el.className = 'rl';
-    el.innerHTML = `<b>${r.name}</b>${r.drawing.toFixed(2).replace('.', ',')} m²<br><span>${r.size}</span><br><i>h ${((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2).replace('.', ',')}</i>`; r.labelEl = el;
+    el.innerHTML = `<b>${r.name}</b>${r.drawing.toFixed(2)} m²<br><span>${r.size}</span><br><i>h ${((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2)}</i>`; r.labelEl = el;
     const o = new CSS2DObject(el); const [cx, cy] = r.label ?? centroid(r.poly);
     o.position.set(wx(cx), .08 + lvl(cx, cy) * S, wz(cy)); G.labels.add(o);
   }
@@ -3430,24 +3430,24 @@ function boucleChair(cx, cy, rotY, legMat = M.walnut, chunky = false) {
 // Sofa fabrics: each sofa offers only its own real range (colours matched by eye to the makers' swatches).
 // Alea: the chenille removable covers confirmed on Kave Home; KIVIK: every cover IKEA lists for the 3-seater.
 const ALEA_COLORS = [
-  ['aleaMarrone','Ciniglia marrone scuro','#46372d'], ['aleaEcru','Ciniglia ecru','#e2dacb'],
+  ['aleaMarrone','Dark brown chenille','#46372d'], ['aleaEcru','Ecru chenille','#e2dacb'],
 ];
 const PIPE_SW = 'inset 0 0 0 3px #f7f5f0, inset 0 0 0 4px rgba(0,0,0,.14)';
 const KIVIK_COLORS = [
   ['tallmyraBeige','Tallmyra beige','#a99c8c'],
   // the 3-seat covers IKEA sells today (Dec 2026); colours measured on the back cushion of each product photo
-  ['somnerydBianco','Somneryd bianco sporco','#e8e6da'],
-  ['tibblebyBeige','Tibbleby beige chiaro','#c3beae'],
-  ['somnerydBeige','Somneryd marrone chiaro-beige','#aca794'],
-  ['tibblebyMarrone','Tibbleby marrone-beige','#a8926b'],
-  ['kelingeMarrone','Kelinge marrone-rosso','#863c21'],
-  ['tibblebyRosso','Tibbleby rosso scuro','#6b433d'],
-  ['samsalaMarrone','Samsala marrone scuro · velluto a coste','#392414'],
-  ['samsalaVerde','Samsala giallo scuro-verde · velluto a coste','#494c2e'],
-  ['somnerydTurchese','Somneryd turchese scuro','#135755'],
-  ['somnerydBlu','Somneryd blu scuro','#0b171d'],
-  ['samsalaGrigio','Samsala grigio scuro · velluto a coste','#4c4e4c'],
-].map(([id, name, hex]) => [id, `${name} · bordini bianchi`, hex, PIPE_SW]);
+  ['somnerydBianco','Somneryd off-white','#e8e6da'],
+  ['tibblebyBeige','Tibbleby light beige','#c3beae'],
+  ['somnerydBeige','Somneryd light brown-beige','#aca794'],
+  ['tibblebyMarrone','Tibbleby brown-beige','#a8926b'],
+  ['kelingeMarrone','Kelinge red-brown','#863c21'],
+  ['tibblebyRosso','Tibbleby dark red','#6b433d'],
+  ['samsalaMarrone','Samsala dark brown · corduroy','#392414'],
+  ['samsalaVerde','Samsala dark yellow-green · corduroy','#494c2e'],
+  ['somnerydTurchese','Somneryd dark turquoise','#135755'],
+  ['somnerydBlu','Somneryd dark blue','#0b171d'],
+  ['samsalaGrigio','Samsala dark grey · corduroy','#4c4e4c'],
+].map(([id, name, hex]) => [id, `${name} · white piping`, hex, PIPE_SW]);
 const SOFA_COLORS = [...ALEA_COLORS, ...KIVIK_COLORS];
 const _white = new THREE.Color(0xffffff);
 function fabric(def) {
@@ -3755,10 +3755,10 @@ function diningMaupi() {
 }
 // Rug colours: neutrals and deep tones that work with oak parquet and the sofa palette
 const RUG_COLORS = [
-  ['orig','Originale',null], ['ecru','Écru','#e6dfd2'], ['avena','Avena','#d6c8b0'], ['sabbia','Sabbia','#c9b493'], ['taupe','Taupe','#a39686'],
-  ['perla','Grigio perla','#c4c2bd'], ['grigio','Grigio','#8f8d88'], ['antracite','Antracite','#4a4a48'], ['cammello','Cammello','#b08a5e'],
-  ['terracotta','Terracotta','#a5593f'], ['ruggine','Ruggine','#8a4a2f'], ['senape','Senape','#c2984a'], ['rosa','Rosa antico','#c49a90'],
-  ['salvia','Salvia','#8d9a84'], ['bosco','Verde bosco','#3a4d3c'], ['petrolio','Petrolio','#2a4f57'], ['blu','Blu notte','#2c3445'], ['bordeaux','Bordeaux','#6b2f35'],
+  ['orig','Original',null], ['ecru','Ecru','#e6dfd2'], ['avena','Oat','#d6c8b0'], ['sabbia','Sand','#c9b493'], ['taupe','Taupe','#a39686'],
+  ['perla','Pearl grey','#c4c2bd'], ['grigio','Grey','#8f8d88'], ['antracite','Anthracite','#4a4a48'], ['cammello','Camel','#b08a5e'],
+  ['terracotta','Terracotta','#a5593f'], ['ruggine','Rust','#8a4a2f'], ['senape','Mustard','#c2984a'], ['rosa','Dusty rose','#c49a90'],
+  ['salvia','Sage','#8d9a84'], ['bosco','Forest green','#3a4d3c'], ['petrolio','Petrol','#2a4f57'], ['blu','Midnight blue','#2c3445'], ['bordeaux','Burgundy','#6b2f35'],
 ];
 RUG_COLORS.orig = '#d2c8b7';
 function applyRugColor() {
@@ -3812,15 +3812,15 @@ function ellPath(a, b, zc, zFront, nArm = 8, nArc = 48) {
 }
 const box = (w, h, d, mat, x, y, z, r = .004, ry = 0) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; return m; };
 const JOLIE_COLORS = [
-  ['jolieCrema',      'Ciniglia bianco crema · legno naturale', '#e7e2d9'],
-  ['jolieBeige',      'Ciniglia beige caldo · legno naturale',  '#d6cab8'],
-  ['jolieGrano',      'Ciniglia marrone grano · legno naturale','#b9a894'],
-  ['jolieSalvia',     'Ciniglia verde salvia · legno naturale', '#8a947d'],
+  ['jolieCrema',      'Cream white chenille · natural wood', '#e7e2d9'],
+  ['jolieBeige',      'Warm beige chenille · natural wood',  '#d6cab8'],
+  ['jolieGrano',      'Wheat brown chenille · natural wood', '#b9a894'],
+  ['jolieSalvia',     'Sage green chenille · natural wood',  '#8a947d'],
 ];
 const JOLIE_DARK_COLORS = [
-  ['jolieGranoScuro', 'Ciniglia marrone grano · legno scuro',   '#b9a894'],
-  ['jolieCremaScuro', 'Ciniglia bianco crema · legno scuro',    '#e7e2d9'],
-  ['jolieSalviaScuro','Ciniglia verde salvia · legno scuro',    '#8a947d'],
+  ['jolieGranoScuro', 'Wheat brown chenille · dark wood',    '#b9a894'],
+  ['jolieCremaScuro', 'Cream white chenille · dark wood',    '#e7e2d9'],
+  ['jolieSalviaScuro','Sage green chenille · dark wood',     '#8a947d'],
 ];
 function chairFabric(pal) {
   const c = pal.find(x => x[0] === CHOICE.chairColor) || pal[0], F = FM.chairFab;
@@ -3998,7 +3998,7 @@ const LAMPS = [], BULBS = [], LAMP_OFF = new Set(); LAMPS.rev = 0;
 // The bulbs' colour temperature (the values sold: K on the box) and one dimmer for every lamp. The colour of a
 // temperature is the black body's, taken halfway to white — the eye in a room lit only by lamps is half used to them —
 // and at the same brightness whatever the temperature, as bulbs of the same lumens are.
-const LAMP_K = [[2200, 'extra caldo, ambra'], [2700, 'bianco caldo'], [3000, 'bianco caldo'], [4000, 'bianco naturale'], [5000, 'bianco freddo'], [6500, 'luce diurna']];
+const LAMP_K = [[2200, 'extra warm, amber'], [2700, 'warm white'], [3000, 'warm white'], [4000, 'neutral white'], [5000, 'cool white'], [6500, 'daylight']];
 let LAMP_T = 2700, LAMP_DIM = 1;
 function kelvinRGB(T) {
   const x = T < 4000 ? -0.2661239e9 / T ** 3 - 0.2343589e6 / T ** 2 + 0.8776956e3 / T + 0.179910 : -3.0258469e9 / T ** 3 + 2.1070379e6 / T ** 2 + 0.2226347e3 / T + 0.240390;
@@ -4171,11 +4171,11 @@ function livingWallLights(make = bayonaLamp) {   // living room wall sconces at 
 // Headboard against bedroom 1's east wall (x 354), centred between the two doors.
 // Chunky padded headboard and a deep upholstered lift-up storage base with softly rounded edges, chenille cover.
 const BED_COLORS = [
-  ['salvia','Ciniglia verde salvia','#6c765d'],
+  ['salvia','Sage green chenille','#6c765d'],
 ];
 // Bedroom 1 — paint for the wall behind the bed only, grouped by palette (screen colours, indicative)
 const BEDWALL_GROUPS = [
-  ['Bianchi e neutri', [['bianco','Bianco · come il resto della casa','#f1eee7']]],
+  ['Whites & neutrals', [['bianco','White · matching the rest of the flat','#f1eee7']]],
 ];
 const BEDWALL_COLORS = BEDWALL_GROUPS.flatMap(g => g[1]);
 const pickBedWall = () => BEDWALL_COLORS.find(c => c[0] === CHOICE.bedWall) || BEDWALL_COLORS[0];
@@ -4461,40 +4461,40 @@ function tvMirel(tvx, mat, back) {
   return { top: H };
 }
 const CATALOG = {
-  sofa:   { label:'Divano', options:[
-    { id:'kivik',   name:'IKEA KIVIK · 3 posti · 228 × 95 × h 83',      build:sofaKivik,   colors:KIVIK_COLORS },
+  sofa:   { label:'Sofa', options:[
+    { id:'kivik',   name:'IKEA KIVIK · 3-seater · 228 × 95 × h 83',      build:sofaKivik,   colors:KIVIK_COLORS },
   ]},
-  tvStand: { label:'Mobile TV', options:[
-    { id:'mirel',       name:'Woody Fashion Mirel · chiaro · effetto rovere · 180 × 34 × h 52', build:tvx => tvMirel(tvx, FM.mirelOak, FM.mirelBack) },
-    { id:'mirelScuro',  name:'Woody Fashion Mirel · scuro · effetto noce · 180 × 34 × h 52',    build:tvx => tvMirel(tvx, FM.mirelWalnut, FM.mirelBackDark) },
+  tvStand: { label:'TV stand', options:[
+    { id:'mirel',       name:'Woody Fashion Mirel · light · oak finish · 180 × 34 × h 52', build:tvx => tvMirel(tvx, FM.mirelOak, FM.mirelBack) },
+    { id:'mirelScuro',  name:'Woody Fashion Mirel · dark · walnut finish · 180 × 34 × h 52',    build:tvx => tvMirel(tvx, FM.mirelWalnut, FM.mirelBackDark) },
   ]},
-  coffee: { label:'Tavolino', options:[
-    { id:'none', name:'Nessuno', build:() => {} },
+  coffee: { label:'Coffee table', options:[
+    { id:'none', name:'None', build:() => {} },
   ]},
-  dining: { label:'Tavolo', options:[
-    { id:'morbylanga', name:'IKEA MÖRBYLÅNGA · rovere marrone · 140 × 85 · 4 sedie', build:diningMorbylanga },
-    { id:'sorell',     name:'Woody Fashion Sorell · chiuso · Travertino / Noce Milano · 160 × 90 × h 76 · 4 sedie', build:() => diningSorell(false) },
-    { id:'sorellOpen', name:'Woody Fashion Sorell · aperto · Travertino / Noce Milano · 200 × 90 × h 76 · 6 sedie', build:() => diningSorell(true) },
+  dining: { label:'Dining table', options:[
+    { id:'morbylanga', name:'IKEA MÖRBYLÅNGA · brown oak · 140 × 85 · 4 chairs', build:diningMorbylanga },
+    { id:'sorell',     name:'Woody Fashion Sorell · closed · Travertine / Milano Walnut · 160 × 90 × h 76 · 4 chairs', build:() => diningSorell(false) },
+    { id:'sorellOpen', name:'Woody Fashion Sorell · extended · Travertine / Milano Walnut · 200 × 90 × h 76 · 6 chairs', build:() => diningSorell(true) },
   ]},
   // Chairs are placed on the seat slots the chosen table returns: [x, table edge y, side]
-  lamps:  { label:'Applique', options:[
-    { id:'bayona',  name:'Maisons du Monde Bayona Pro · ottone spazzolato · 16,5 × 10 × h 8 · luce su e giù · 3 punti', build:() => livingWallLights(bayonaLamp) },
+  lamps:  { label:'Wall sconces', options:[
+    { id:'bayona',  name:'Maisons du Monde Bayona Pro · brushed brass · 16.5 × 10 × h 8 · up & down light · 3 units', build:() => livingWallLights(bayonaLamp) },
   ]},
-  bed:    { label:'Letto camera 1', options:[
-    { id:'lorea160', name:'Sklum Lorea · materasso 160 × 200 · 176 × 216 × h 97', build:() => bedLorea(160), colors:BED_COLORS },
+  bed:    { label:'Bedroom 1 bed', options:[
+    { id:'lorea160', name:'Sklum Lorea · 160 × 200 mattress · 176 × 216 × h 97', build:() => bedLorea(160), colors:BED_COLORS },
   ]},
-  nightstands: { label:'Comodini', options:[
-    { id:'gabrielle', name:'Sklum Gabrielle · marmo beige Dyna · 35 × 35 × h 50 (×2)', build:nightstandsGabrielle },
-    { id:'none',      name:'Nessuno',                                                   build:() => {} },
+  nightstands: { label:'Nightstands', options:[
+    { id:'gabrielle', name:'Sklum Gabrielle · Beige Dyna marble · 35 × 35 × h 50 (×2)', build:nightstandsGabrielle },
+    { id:'none',      name:'None',                                                   build:() => {} },
   ]},
-  wardrobe: { label:'Armadio camera 1', options:[
-    { id:'forsand',  name:'IKEA PAX FORSAND · bianco liscio · 350 × 60 × h 236', build:() => {} },
+  wardrobe: { label:'Bedroom 1 wardrobe', options:[
+    { id:'forsand',  name:'IKEA PAX FORSAND · smooth white · 350 × 60 × h 236', build:() => {} },
   ]},
-  chairs: { label:'Sedie', options:[
-    { id:'jolieScuro', name:'Sklum Jolie · ciniglia marrone grano · legno scuro · 50 × 54 × h 74', build:s => placeChairs(s, -6, (x, y, r) => jolieChair(x, y, r, true, '#b9a894')) },
+  chairs: { label:'Chairs', options:[
+    { id:'jolieScuro', name:'Sklum Jolie · wheat brown chenille · dark wood · 50 × 54 × h 74', build:s => placeChairs(s, -6, (x, y, r) => jolieChair(x, y, r, true, '#b9a894')) },
   ]},
-  pendant: { label:'Lampadario', options:[
-    { id:'amora',   name:'Westwing Amora · 3 vetri champagne + ottone · 35 × 35',        build:() => amoraPendant(887, 405, LIV_CEIL) },
+  pendant: { label:'Pendant', options:[
+    { id:'amora',   name:'Westwing Amora · 3 champagne glass + brass · 35 × 35',        build:() => amoraPendant(887, 405, LIV_CEIL) },
   ]},
 };
 function placeChairs(seats, off, draw) {
@@ -4694,9 +4694,9 @@ function buildFurnitureItems() {
 }
 function rebuildCuttable() { buildWalls(); buildFittings(); buildDoors(); }
 
-await LOADER.step(64, 'Costruzione appartamento e arredi…');
+await LOADER.step(64, 'Building apartment and furniture…');
 buildSlab(); buildFloors(); buildFurniture(); buildCeilings(); buildLabels(); buildPlanLines(); buildGrid(); rebuildCuttable();
-await LOADER.step(86, 'Compilazione shader e ombre…');
+await LOADER.step(86, 'Compiling shaders and shadows…');
 
 /* ===================== controls ===================== */
 const orbitP = new OrbitControls(persp, renderer.domElement);
@@ -4783,7 +4783,7 @@ function startTouchWalk() {
   persp.position.set(wx(940), 1.6, wz(720));
   persp.rotation.order = 'YXZ'; yaw = Math.atan2(wx(940) - wx(600), wz(720) - wz(560)); pitch = 0;
   persp.rotation.set(pitch, yaw, 0);
-  $('walktext').textContent = 'Pollice sinistro: muoviti · pollice destro: guardati intorno';
+  $('walktext').textContent = 'Left thumb: move · right thumb: look around';
   if (innerWidth < 640) setCollapsed(true);
   $('walk-exit').hidden = false; $('walk-measure').hidden = false; setVis('walkhint', true); setVis('cross', true); setLabels(false); setHover(null); syncButtons();
 }
@@ -4859,7 +4859,7 @@ function snapAim() {
   }
   return { p, snapped };
 }
-function fmtCm(d) { return (d * 100).toFixed(d < 1 ? 1 : 0).replace('.', ',') + ' cm'; }
+function fmtCm(d) { return (d * 100).toFixed(d < 1 ? 1 : 0) + ' cm'; }
 function measureDraw() {
   mGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); mGroup.clear();
   const B = MS.b || (MS.aim && MS.a ? MS.aim : null);
@@ -4869,7 +4869,7 @@ function measureDraw() {
     if (MS.b) { const d = mDot(0xc2410c); d.position.copy(MS.b); mGroup.add(d); }
     const el = document.createElement('div'); el.className = 'mlabel';
     const dx = Math.abs(B.x - MS.a.x), dz = Math.abs(B.z - MS.a.z), dy = Math.abs(B.y - MS.a.y);
-    el.textContent = fmtCm(MS.a.distanceTo(B)) + (MS.b && dy > .02 && (dx > .02 || dz > .02) ? `  (orizz. ${fmtCm(Math.hypot(dx, dz))} · vert. ${fmtCm(dy)})` : '');
+    el.textContent = fmtCm(MS.a.distanceTo(B)) + (MS.b && dy > .02 && (dx > .02 || dz > .02) ? `  (horiz. ${fmtCm(Math.hypot(dx, dz))} · vert. ${fmtCm(dy)})` : '');
     const lab = new CSS2DObject(el); lab.position.copy(MS.a).lerp(B, .5); mGroup.add(lab);
   }
 }
@@ -4899,8 +4899,8 @@ document.addEventListener('mousedown', e => {
 document.getElementById('walk-clear').onclick = e => { e.stopPropagation(); measureReset(); };
 document.getElementById('walk-measure').onclick = e => { e.stopPropagation(); measureClick(); };
 function walkFailed() {
-  if (resumeTry) { resumeTry = false; pauseWalk(); toast('Clicca di nuovo sulla scena per riprendere a camminare.'); return; }   // browser asks for a moment after Esc
-  toast('Questa vista blocca il puntatore: la modalità Cammina qui non è disponibile.'); setIso();
+  if (resumeTry) { resumeTry = false; pauseWalk(); toast('Click the scene again to resume walking.'); return; }   // browser asks for a moment after Esc
+  toast('This view blocks pointer lock: Walk mode is unavailable here.'); setIso();
 }
 document.addEventListener('pointerlockerror', walkFailed);
 plc.addEventListener('lock', () => { resumeTry = false; mode = 'walk'; setVis('pausehint', false); setVis('walkhint', true); setVis('cross', true); setLabels(false); syncButtons(); });
@@ -4942,29 +4942,29 @@ function setCut(c) { CUT = c; rebuildCuttable(); $('c-full').classList.toggle('o
 let sofaSwHost = null, chairSwHost = null, bedSwHost = null;
 function renderBedSwatches() {                                   // each bed shows its own maker's fabrics (only when >1 choice)
   if (!bedSwHost) return; bedSwHost.innerHTML = '';
-  const pal = pickItem('bed').colors; if (pal && pal.length > 1) swatches(pal, 'bedColor', 'Tessuto letto', () => buildFurniture(), bedSwHost);
+  const pal = pickItem('bed').colors; if (pal && pal.length > 1) swatches(pal, 'bedColor', 'Bed fabric', () => buildFurniture(), bedSwHost);
   bedSwHost.hidden = !bedSwHost.childElementCount;
 }
 function renderSofaSwatches() {                                  // the fabric swatches follow the chosen sofa's own range
   if (!sofaSwHost) return; sofaSwHost.innerHTML = '';
   const pal = pickItem('sofa').colors;
-  if (pal && pal.length > 1) swatches(pal, 'sofaColor', CATALOG.sofa.options.length > 1 ? 'Tessuto' : 'Tessuto divano', () => buildFurniture(), sofaSwHost);
+  if (pal && pal.length > 1) swatches(pal, 'sofaColor', CATALOG.sofa.options.length > 1 ? 'Fabric' : 'Sofa fabric', () => buildFurniture(), sofaSwHost);
   sofaSwHost.hidden = !sofaSwHost.childElementCount;
 }
 function renderChairSwatches() {                                 // …and the chairs' fabric follows the chosen chair
   if (!chairSwHost) return; chairSwHost.innerHTML = '';
-  const pal = pickItem('chairs').colors; if (pal && pal.length > 1) swatches(pal, 'chairColor', 'Tessuto sedie', () => buildFurniture(), chairSwHost);
+  const pal = pickItem('chairs').colors; if (pal && pal.length > 1) swatches(pal, 'chairColor', 'Chair fabric', () => buildFurniture(), chairSwHost);
   chairSwHost.hidden = !chairSwHost.childElementCount;
 }
 const SLOT_ROOM = { sofa:'sogg', tvStand:'sogg', coffee:'sogg', lamps:'sogg', dining:'pranzo', chairs:'pranzo', pendant:'pranzo', bed:'cam1', nightstands:'cam1', wardrobe:'cam1' };
-const SLOT_LABEL = { sofa:'Divano', tvStand:'Mobile TV', coffee:'Tavolino', lamps:'Applique', dining:'Tavolo', chairs:'Sedie', pendant:'Lampadario', bed:'Letto', nightstands:'Comodini', wardrobe:'Armadio' };
+const SLOT_LABEL = { sofa:'Sofa', tvStand:'TV stand', coffee:'Coffee table', lamps:'Wall sconces', dining:'Dining table', chairs:'Chairs', pendant:'Pendant', bed:'Bed', nightstands:'Nightstands', wardrobe:'Wardrobe' };
 const roomBox = slot => $('room-' + (SLOT_ROOM[slot] || 'sogg'));
 const shortName = n => { const p = n.split(' · '); return (p[0] + (n.startsWith('IKEA TARSELE') || /^Woody Fashion (Sorell|Mirel)/.test(n) ? ' ' + p[1].split(' ')[0] : '')).replace(/^(IKEA|Sklum|Kave Home|Beliani|Westwing|Design For The People|Maisons du Monde|Woody Fashion) /, ''); };
 function syncRoomSummaries() {                   // the current pick, at a glance, on each closed room
   const by = {};
   for (const [slot, room] of Object.entries(SLOT_ROOM)) if (CHOICE[slot] !== 'none') (by[room] ||= []).push(shortName(pickItem(slot).name));
   by.cucina = [pickGres().short];
-  if (BEDWALL_COLORS.length > 1) (by.cam1 ||= []).push('Parete ' + pickBedWall()[1].split(' · ')[0].toLowerCase());
+  if (BEDWALL_COLORS.length > 1) (by.cam1 ||= []).push('Wall ' + pickBedWall()[1].split(' · ')[0].toLowerCase());
   for (const r of ['sogg', 'pranzo', 'cucina', 'cam1']) { const el = $('rsum-' + r); if (el) el.textContent = (by[r] || ['—']).join(' · '); }
 }
 document.querySelectorAll('details.room').forEach(d => {          // remember which rooms are open (this browser only)
@@ -4991,13 +4991,13 @@ for (const [slot, def] of Object.entries(CATALOG)) {
     lab.appendChild(sel); roomBox(slot).appendChild(lab);
   }
   if (slot === 'sofa') { sofaSwHost = document.createElement('div'); roomBox(slot).appendChild(sofaSwHost); renderSofaSwatches(); }
-  if (slot === 'coffee' && RUG_COLORS.length > 1) swatches(RUG_COLORS, 'rugColor', 'Tappeto', applyRugColor, roomBox(slot));
+  if (slot === 'coffee' && RUG_COLORS.length > 1) swatches(RUG_COLORS, 'rugColor', 'Rug', applyRugColor, roomBox(slot));
   if (slot === 'bed') { bedSwHost = document.createElement('div'); roomBox(slot).appendChild(bedSwHost); renderBedSwatches(); }
   if (slot === 'chairs') { chairSwHost = document.createElement('div'); roomBox(slot).appendChild(chairSwHost); renderChairSwatches(); }
 }
-if (MIRROR_HANDLE_COLORS.length > 1) swatches(MIRROR_HANDLE_COLORS, 'mirrorHandle', 'Maniglia porta specchio', () => buildDoors(), $('room-pranzo'));
-if (GRES.length > 1) swatches(GRES.map(g => [g.id, g.name, `url(${g.thumb}) center/cover`]), 'gres', 'Gres Italstone · top, penisola e paraschizzi', () => { applyGres(); syncRoomSummaries(); }, $('room-cucina'));
-if (BEDWALL_COLORS.length > 1) groupedSwatches(BEDWALL_GROUPS, 'bedWall', 'Parete dietro il letto', () => { applyBedWall(); syncRoomSummaries(); }, $('room-cam1'));
+if (MIRROR_HANDLE_COLORS.length > 1) swatches(MIRROR_HANDLE_COLORS, 'mirrorHandle', 'Mirror door handle', () => buildDoors(), $('room-pranzo'));
+if (GRES.length > 1) swatches(GRES.map(g => [g.id, g.name, `url(${g.thumb}) center/cover`]), 'gres', 'Italstone porcelain · countertop, peninsula & backsplash', () => { applyGres(); syncRoomSummaries(); }, $('room-cucina'));
+if (BEDWALL_COLORS.length > 1) groupedSwatches(BEDWALL_GROUPS, 'bedWall', 'Wall behind bed', () => { applyBedWall(); syncRoomSummaries(); }, $('room-cam1'));
 // Drop room sections that have no interactive options to change (e.g. Cucina when only one stone is configured)
 const activeRooms = new Set();
 document.querySelectorAll('details.room').forEach(d => {
@@ -5030,9 +5030,9 @@ function updateRoomFilter(force) {
     d.hidden = !vis;
     if (vis) d.open = show ? true : open.includes(d.dataset.room);      // a single room opens itself; the overview keeps your choice
   });
-  $('rooms-ctx').textContent = roomAll ? 'tutte' : r ? r.name : 'tutta la casa';
+  $('rooms-ctx').textContent = roomAll ? 'all' : r ? r.name : 'whole flat';
   $('rooms-none').hidden = !(show && !show.length);
-  if (show && !show.length) $('rooms-none').textContent = `${r.name}: nessuna opzione da cambiare.`;
+  if (show && !show.length) $('rooms-none').textContent = `${r.name}: no options to change.`;
   $('rooms-all').classList.toggle('on', roomAll);
 }
 $('rooms-all').onclick = () => { roomAll = !roomAll; updateRoomFilter(true); };
@@ -5082,16 +5082,16 @@ $('d-open').onclick = () => setDoors(true); $('d-closed').onclick = () => setDoo
 $('c-full').onclick = () => setCut(Infinity); $('c-cut').onclick = () => setCut(120);
 
 const pb = $('pbody'), cb = $('collapse');
-function setCollapsed(c) { pb.hidden = c; cb.textContent = c ? 'Comandi' : 'Nascondi'; cb.setAttribute('aria-expanded', String(!c)); }
+function setCollapsed(c) { pb.hidden = c; cb.textContent = c ? 'Controls' : 'Hide'; cb.setAttribute('aria-expanded', String(!c)); }
 cb.onclick = () => setCollapsed(!pb.hidden);
 if (innerWidth < 640) setCollapsed(true);
-if (isTouch) document.querySelector('.hint').textContent = 'Un dito per ruotare · due dita per zoom e spostamento · tocca una stanza per vederne le misure. In Cammina: pollice sinistro per muoverti, destro per guardarti intorno.';
+if (isTouch) document.querySelector('.hint').textContent = 'One finger to rotate · two fingers to zoom and pan · tap a room to see its measurements. In Walk mode: left thumb to move, right thumb to look around.';
 
 // area check table
 (function () {
   let ok = 0; const rows = PLAN.rooms.map(r => {
     const a = area(r.poly), d = (a - r.drawing) / r.drawing * 100, good = Math.abs(d) <= 2 || r.note; if (good) ok++;
-    return `<tr><td>${r.name}</td><td class="n">${a.toFixed(2).replace('.', ',')}</td><td class="n">${r.drawing.toFixed(2).replace('.', ',')}</td><td class="n"><span class="chip ${good ? '' : 'warn'}">${r.note ? 'nota' : (d >= 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + '%'}</span></td></tr>`;
+    return `<tr><td>${r.name}</td><td class="n">${a.toFixed(2)}</td><td class="n">${r.drawing.toFixed(2)}</td><td class="n"><span class="chip ${good ? '' : 'warn'}">${r.note ? 'note' : (d >= 0 ? '+' : '') + d.toFixed(1) + '%'}</span></td></tr>`;
   });
   $('chk-body').innerHTML = rows.join('');
   const s = $('chk-sum'); s.textContent = `${ok}/${PLAN.rooms.length} ok`; if (ok < PLAN.rooms.length) s.classList.add('warn');
@@ -5115,7 +5115,7 @@ function setHover(m) {
   if (!m) { info.hidden = true; return; }
   m.material.emissive.setHex(0x1d4a40); m.material.emissiveIntensity = .35;
   const r = m.userData.room;
-  info.innerHTML = `<b>${r.name}</b><dl><dt>Misure</dt><dd>${r.size} cm</dd><dt>Superficie</dt><dd>${area(r.poly).toFixed(2).replace('.', ',')} m²</dd><dt>Soffitto</dt><dd>${((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2).replace('.', ',')} m</dd><dt>Quota pavimento</dt><dd>+${lvl(...(r.label ?? cen(r.poly)))} cm</dd><dt>Pavimento</dt><dd>${({ parquet:'rovere sbiancato Boen', greige:'gres greige', travFloor:'gres effetto travertino', tile:'ceramica', wood:'parquet rovere' })[r.floor]}</dd></dl>`;
+  info.innerHTML = `<b>${r.name}</b><dl><dt>Dimensions</dt><dd>${r.size} cm</dd><dt>Area</dt><dd>${area(r.poly).toFixed(2)} m²</dd><dt>Ceiling</dt><dd>${((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2)} m</dd><dt>Floor level</dt><dd>+${lvl(...(r.label ?? cen(r.poly)))} cm</dd><dt>Flooring</dt><dd>${({ parquet:'bleached Boen oak', greige:'greige porcelain', travFloor:'travertine-look porcelain', tile:'ceramic tile', wood:'oak parquet' })[r.floor]}</dd></dl>`;
   info.hidden = false;
 }
 renderer.domElement.addEventListener('pointermove', e => {
@@ -5218,7 +5218,7 @@ function sunDir(t) {          // drawing north taken as real north: morning sun 
   const az = THREE.MathUtils.degToRad(70 + 220 * t), el = THREE.MathUtils.degToRad(10 + 38 * Math.sin(Math.PI * t));
   return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
 }
-function sunLabel(t) { const m = Math.round((7 + 12 * t) * 4) / 4, h = Math.floor(m), mm = Math.round((m - h) * 60); return `ore ${h}:${String(mm).padStart(2, '0')}`; }
+function sunLabel(t) { const m = Math.round((7 + 12 * t) * 4) / 4, h = Math.floor(m), mm = Math.round((m - h) * 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
 /* ===================== global illumination (Cammina) =====================
    Daylight is followed around the flat instead of being faked. A grid of probes fills the rooms. Each probe looks
    around with rays traced on the GPU against a BVH of everything solid (walls, floors, ceilings, fittings, furniture,
@@ -6189,7 +6189,7 @@ renderer.setAnimationLoop(() => {
     if (showGI) {
       const p = Math.min(98, Math.round(GI.n / 14 * 100));
       if (giFill) giFill.style.width = Math.max(12, p) + '%';
-      if (giMsg) giMsg.textContent = NIGHT ? 'Calcolo luci notturne…' : 'Calcolo luce naturale…';
+      if (giMsg) giMsg.textContent = NIGHT ? 'Computing night lighting…' : 'Computing natural light…';
     }
   }
   if (G.labels.visible) labelRenderer.render(scene, cam);

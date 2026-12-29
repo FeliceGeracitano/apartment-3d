@@ -2,7 +2,7 @@
   "name": "apartment-3d",
   "version": "1.0.0",
   "private": true,
-  "description": "Modello 3D interattivo di un appartamento (Three.js)",
+  "description": "Interactive 3D model of an apartment (Three.js)",
   "type": "module",
   "scripts": {
     "dev": "vite",

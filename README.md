@@ -2,9 +2,11 @@
 
 Interactive 3D model of an apartment, built with [Three.js](https://threejs.org/) and [Vite](https://vitejs.dev/).
 
-![Walk-through of the apartment: living room, dining area, kitchen, hallway and bedroom](docs/images/walkthrough.gif)
+**Live:** <https://main.d3mvmcyhyd8urf.amplifyapp.com>
 
-*Walk-through mode (`Cammina`): move with `W` `A` `S` `D`, look around with the mouse. See [Features](docs/features.md) for everything else.*
+[![Walk-through of the apartment: living room, dining area, kitchen, hallway and bedroom](docs/images/walkthrough.gif)](https://main.d3mvmcyhyd8urf.amplifyapp.com)
+
+*Walk-through mode (`Walk`): move with `W` `A` `S` `D`, look around with the mouse. See [Features](docs/features.md) for everything else.*
 
 ## Quick start
 
@@ -23,4 +25,4 @@ Then open <http://localhost:5173>.
 | [Development](docs/development.md) | Commands for running, building and previewing |
 | [Features](docs/features.md) | Views, lighting, furniture options and controls |
 | [Architecture](docs/architecture.md) | Project layout and how `src/main.js` is organised |
-| [Deployment](docs/deployment.md) | AWS Amplify Hosting setup |
+| [Deployment](docs/deployment.md) | AWS Amplify Hosting setup and live site |

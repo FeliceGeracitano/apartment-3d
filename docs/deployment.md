@@ -4,6 +4,8 @@
 
 The site is hosted on [AWS Amplify Hosting](https://aws.amazon.com/amplify/hosting/).
 
+**Live site:** <https://main.d3mvmcyhyd8urf.amplifyapp.com>
+
 ## How it works
 
 Every push to the `main` branch starts a new build and publishes it to the live site.

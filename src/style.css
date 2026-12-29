@@ -107,7 +107,7 @@ th.n{text-align:right}
 .gi-bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:var(--accent);transition:width .25s ease}
 .crosshair{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border:1.5px solid var(--ink);border-radius:50%;opacity:.5;z-index:2;pointer-events:none}
 .crosshair.door{border-color:var(--accent);opacity:1;border-width:2px}
-.crosshair.door::after{content:'clic: apri / chiudi';position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.crosshair.door::after{content:'click: open / close';position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
 .rl{font:500 10.5px/1.25 var(--font-num);color:var(--ink);background:var(--label-bg);border:1px solid var(--line);border-radius:5px;padding:3px 6px;text-align:center;white-space:nowrap;pointer-events:none}
 .rl b{display:block;font:600 11.5px/1.3 var(--font-ui)}
 .rl span{color:var(--muted)}
