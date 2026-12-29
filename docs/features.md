@@ -17,7 +17,6 @@
 **3D and Plan**
 
 - Drag to rotate, right-click or two fingers to pan, scroll or pinch to zoom.
-- Hover over a room to see its measurements.
 - Click a door to open or close it.
 
 **Walk**

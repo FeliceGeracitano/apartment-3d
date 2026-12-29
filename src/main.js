@@ -32,6 +32,15 @@ import OAK_BROWN_END_NOR from './assets/pbr/oak_brown_end_nor.jpg';
 import WALNUT_DIFF from './assets/pbr/walnut_diff.jpg';
 import WALNUT_NOR from './assets/pbr/walnut_nor.jpg';
 import WALNUT_ROUGH from './assets/pbr/walnut_rough.jpg';
+import OVIEDO_DIFF from './assets/pbr/oviedo_diff.jpg';
+import OVIEDO_NOR from './assets/pbr/oviedo_nor.jpg';
+import OVIEDO_ROUGH from './assets/pbr/oviedo_rough.jpg';
+import DALTON_DIFF from './assets/pbr/dalton_diff.jpg';
+import DALTON_NOR from './assets/pbr/dalton_nor.jpg';
+import DALTON_ROUGH from './assets/pbr/dalton_rough.jpg';
+import RIVIERA_DIFF from './assets/pbr/riviera_diff.jpg';
+import RIVIERA_NOR from './assets/pbr/riviera_nor.jpg';
+import RIVIERA_ROUGH from './assets/pbr/riviera_rough.jpg';
 
 const LOADER = (() => {
   const el = document.getElementById('loader'), fill = document.getElementById('ld-fill'), msg = document.getElementById('ld-msg'), pct = document.getElementById('ld-pct');
@@ -2510,7 +2519,7 @@ function buildFittings() {
 const goldMat = new THREE.MeshStandardMaterial({ color:0xd2ad62, roughness:.28, metalness:1, envMapIntensity:1.3 });
 const birdieBrassMat = new THREE.MeshStandardMaterial({ color:0xe5cf8e, roughness:.32, metalness:.88, envMapIntensity:1.15 });
 const blackHandleMat = new THREE.MeshStandardMaterial({ color:0x1a1b1c, roughness:.42, metalness:.38, envMapIntensity:.9 });
-const MIRROR_HANDLE_COLORS = [['gold','Gold','#e2cb88'], ['black','Black','#1c1d1e']];
+const MIRROR_HANDLE_COLORS = [['gold','Gold','#e2cb88']];
 let DOORS_OPEN = true;                       // menu default for every door; a click on a door overrides it for that one
 const DOOR_OPEN = {};                        // per-door state: id → open?
 const doorOpen = id => DOOR_OPEN[id] ?? DOORS_OPEN;
@@ -3135,7 +3144,7 @@ const FM = {
   pillowBeige: new THREE.MeshPhysicalMaterial({ color:0xd9d1c4, roughness:.92, diffuseRoughness:.75 }),
   pillowGrey: new THREE.MeshPhysicalMaterial({ color:0x8c8b86, roughness:.92, diffuseRoughness:.75 }),
   loreaChenille: new THREE.MeshPhysicalMaterial({ color:0x6c765d, roughness:.95, roughnessMap:loreaChenilleMaps.rough, map:loreaChenilleMaps.map, normalMap:loreaChenilleMaps.normal, normalScale:new THREE.Vector2(.9, .9), diffuseRoughness:.88, sheen:.95, sheenRoughness:.45, sheenColor:0xb4bea5 }),
-  pipeWhite: new THREE.MeshStandardMaterial({ color:0xeee7d8, roughness:.88 }),   // contrast piping (cream-white)
+  pipeWhite: new THREE.MeshPhysicalMaterial({ color:0xede6d6, roughness:.92, diffuseRoughness:.82, sheen:.45, sheenRoughness:.65, sheenColor:0xfbf8f1, bumpMap:wovenTex, bumpScale:.35 }),   // woven cream-white contrast piping
   kivik:  new THREE.MeshPhysicalMaterial({ color:0x79785a, map:wallCloudTex, roughness:.95, diffuseRoughness:.85, sheen:.65, sheenRoughness:.58, sheenColor:0xc7c6ae, bumpMap:wovenTex, bumpScale:1.0 }),
   rug:    new THREE.MeshPhysicalMaterial({ color:0xd2c8b7, roughness:1, diffuseRoughness:.88, bumpMap:wovenTex, bumpScale:2 }),
   liberty: new THREE.MeshStandardMaterial({ color:0xdcd0bd, roughness:1, bumpMap:wovenTex, bumpScale:.6 }),
@@ -3164,31 +3173,20 @@ lazyProp(FM, 'emperador',      () => new THREE.MeshStandardMaterial({ color:0xff
 lazyProp(FM, 'alvarTrav',      () => { const m = makeAlvarTravMaps(); return new THREE.MeshPhysicalMaterial({ color:0xffffff, roughness:.76, roughnessMap:m.rough, map:m.map, normalMap:m.normal, normalScale:new THREE.Vector2(.46, .46), diffuseRoughness:.48, clearcoat:.08, clearcoatRoughness:.52, ior:1.48, envMapIntensity:.92 }); });
 lazyProp(FM, 'milanoWalnut',   () => new THREE.MeshPhysicalMaterial({ color:0xe2b494, roughness:.62, map:scanTex(WALNUT_DIFF, 1, 1, true), normalMap:scanTex(WALNUT_NOR, 1, 1), normalScale:new THREE.Vector2(.42, .42), roughnessMap:scanTex(WALNUT_ROUGH, 1, 1), diffuseRoughness:.44, clearcoat:.10, clearcoatRoughness:.46, ior:1.48, envMapIntensity:.95 }));
 lazyProp(FM, 'sorellApron',    () => new THREE.MeshPhysicalMaterial({ color:0x6d4a35, roughness:.46, metalness:.25, clearcoat:.10, clearcoatRoughness:.40, envMapIntensity:1.0 }));
-lazyProp(FM, 'sofaOviedo',     () => {      // Oviedo 18: plush ribbed velvet-chenille (UVs in metres) with fine slubbed vertical ribs & soft pile variation
-  const N = 256, vRib = (x, y) => {
-    const u = x / N, v = y / N;
-    const rib = .5 + .5 * Math.sin(u * Math.PI * 2 * 36 + .5 * Math.sin(v * Math.PI * 2 * 5));
-    const weft = .5 + .5 * Math.sin(v * Math.PI * 2 * 54);
-    const slub = .5 + .5 * Math.sin((u * 7 + v * 3) * Math.PI * 2) * Math.cos((u * 5 - v * 9) * Math.PI * 2);
-    return .55 * rib + .25 * weft + .20 * slub;
-  };
-  const hc = fieldCanvas(N, (x, y) => vRib(x, y));
-  const cc = fieldCanvas(N, (x, y) => .84 + .22 * vRib(x, y));
-  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(6.5, 6.5);
-  return new THREE.MeshPhysicalMaterial({ color:0x79785a, map, normalMap:reliefTex(hc, map, 2.6), normalScale:new THREE.Vector2(.75, .75), roughnessMap:PBR_SCAN.velvetR, roughness:.92, diffuseRoughness:.84, sheen:.92, sheenRoughness:.44, sheenColor:0xc7c6ae });
+lazyProp(FM, 'sofaOviedo',     () => {      // Oviedo: high-res 512px macro-extracted plush chenille-velvet PBR maps (UVs in metres)
+  const m = new THREE.MeshPhysicalMaterial({ color:0x6e6f53, map:scanTex(OVIEDO_DIFF, 7.2, 7.2, true), normalMap:scanTex(OVIEDO_NOR, 7.2, 7.2), normalScale:new THREE.Vector2(1.05, 1.05), roughnessMap:scanTex(OVIEDO_ROUGH, 7.2, 7.2), roughness:.88, diffuseRoughness:.80, sheen:1.0, sheenRoughness:.36, sheenColor:0xc7c6ae });
+  m.userData = { linGain:1.50, sheenMix:.48 };
+  return m;
 });
-lazyProp(FM, 'sofaDalton',     () => {      // Dalton 28: chunky looped olive-moss bouclé (UVs in metres) using scanned bouclé normal & roughness maps
-  const bN = scanTex(BOUCLE_NOR, 4.5, 4.5), bR = scanTex(BOUCLE_ROUGH, 4.5, 4.5);
-  const N = 256, loop = (x, y) => {
-    const u = x / N, v = y / N;
-    const a = Math.sin(u * Math.PI * 2 * 29 + Math.cos(v * Math.PI * 2 * 23) * 1.4);
-    const b = Math.cos(v * Math.PI * 2 * 31 - Math.sin(u * Math.PI * 2 * 19) * 1.4);
-    const c = Math.sin((u + v) * Math.PI * 2 * 17);
-    return .5 + .22 * a + .22 * b + .08 * c;
-  };
-  const cc = fieldCanvas(N, (x, y) => .82 + .30 * loop(x, y));
-  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(4.5, 4.5);
-  return new THREE.MeshPhysicalMaterial({ color:0x5e5e4c, map, normalMap:bN, normalScale:new THREE.Vector2(1.15, 1.15), roughnessMap:bR, roughness:.97, diffuseRoughness:.90, sheen:.46, sheenRoughness:.72, sheenColor:0xa8a894 });
+lazyProp(FM, 'sofaDalton',     () => {      // Dalton: real macro-extracted chunky looped bouclé PBR maps (UVs in metres)
+  const m = new THREE.MeshPhysicalMaterial({ color:0x5d5d4b, map:scanTex(DALTON_DIFF, 10.5, 10.5, true), normalMap:scanTex(DALTON_NOR, 10.5, 10.5), normalScale:new THREE.Vector2(1.18, 1.18), roughnessMap:scanTex(DALTON_ROUGH, 10.5, 10.5), roughness:.97, diffuseRoughness:.90, sheen:.42, sheenRoughness:.74, sheenColor:0xa8a894 });
+  m.userData = { linGain:1.32, sheenMix:.28 };
+  return m;
+});
+lazyProp(FM, 'sofaRiviera',    () => {      // Riviera: high-res 512px macro-extracted silky micro-velvet with brushed nap clouding & luminous grazing sheen
+  const m = new THREE.MeshPhysicalMaterial({ color:0x91977f, map:scanTex(RIVIERA_DIFF, 5.5, 5.5, true), normalMap:scanTex(RIVIERA_NOR, 5.5, 5.5), normalScale:new THREE.Vector2(.58, .58), roughnessMap:scanTex(RIVIERA_ROUGH, 5.5, 5.5), roughness:.84, diffuseRoughness:.74, sheen:1.0, sheenRoughness:.30, sheenColor:0xd4dcc8 });
+  m.userData = { linGain:1.36, sheenMix:.56 };
+  return m;
 });
 lazyProp(FM, 'mirelBack',      () => new THREE.MeshStandardMaterial({ color:0xb9a597, roughness:.9, bumpMap:wovenTex, bumpScale:.3 }));
 lazyProp(FM, 'mirelBackDark',  () => new THREE.MeshStandardMaterial({ color:0x8c7f78, roughness:.9, bumpMap:wovenTex, bumpScale:.3 }));
@@ -3311,29 +3309,31 @@ function sofaKivik() {
   // IKEA KIVIK 3-seat (product photo + catalogue): 228 × 95, h 83, seat 180 × 60 at h 45. Boxy full-depth arms 24 cm
   // wide with flat tops (h ~60 from the photo, not published), a plain upholstered base, two 90 cm seat cushions, two tall back
   // cushions leaning on a low back frame, piped seams everywhere, small black block feet under the arms.
-  const sx1 = SOFA_RIGHT_X, sx0 = sx1 - 228, by = SOFA_BACK_Y, D = 95, fy = by + D, isDalton = CHOICE.sofaColor === 'dalton28', F = fabric(isDalton ? FM.sofaDalton : FM.sofaOviedo), n0 = G.furniture.children.length, mid = (sx0 + sx1) / 2;
-  const PF = FM.pipeWhite;                                                         // cream-white contrast piping on both covers
-  const H0 = 2.5, AH = 60, V = (x, z, y) => new THREE.Vector3(wx(x), z * S, wz(y));
+  const sx1 = SOFA_RIGHT_X, sx0 = sx1 - 228, by = SOFA_BACK_Y, D = 95, fy = by + D, F = fabric(CHOICE.sofaColor.startsWith('dalton') ? FM.sofaDalton : CHOICE.sofaColor.startsWith('riviera') ? FM.sofaRiviera : FM.sofaOviedo), n0 = G.furniture.children.length, mid = (sx0 + sx1) / 2;
+  const PF = FM.pipeWhite;                                                         // cream-white contrast piping on all covers
+  const H0 = 2.5, AH = 60;
   for (const [a, b] of [[sx0, sx0 + 24], [sx1 - 24, sx1]]) {
-    soft(a, b, by, fy, H0, AH, F, 2.5);                                          // arm block
-    const e = .45;                                                               // piping rides just proud of the rounded edges
-    piping([V(a + e, H0 + e, fy - e), V(b - e, H0 + e, fy - e), V(b - e, AH - e, fy - e), V(a + e, AH - e, fy - e)], PF);   // front panel
-    for (const x of [a + e, b - e]) piping([V(x, AH - e, by + e), V(x, AH - e, fy - e)], PF, false);                      // top edges
+    const arm = soft(a, b, by, fy, H0, AH, F, 2.5);                                // arm block (r = 2.5 cm)
+    const aw = (b - a) * S, ah = (AH - H0) * S, ad = D * S;
+    boxPiping(aw, ah, ad, 2.5 * S, 'z',  1, PF, G.furniture, null, arm.position);  // front face seam loop
+    boxPiping(aw, ah, ad, 2.5 * S, 'z', -1, PF, G.furniture, null, arm.position);  // back face seam loop
+    armTopPiping(aw, ah, ad, 2.5 * S, PF, G.furniture, arm.position);              // top left & right seams curving seamlessly into front/back loops
     for (const x of [a + 5, b - 5]) for (const y of [by + 5, fy - 5]) soft(x - 2, x + 2, y - 2, y + 2, 0, H0, FM.metal, .3);   // feet
   }
   soft(sx0 + 23.5, sx1 - 23.5, by, by + 16, H0, 60, F, 2.5);                     // low back frame
   soft(sx0 + 23.5, sx1 - 23.5, by + 14, fy - 1.5, H0, 29, F, 2);                 // base, a touch behind the arm fronts
   for (const [a, b] of [[sx0 + 24.3, mid - .3], [mid + .3, sx1 - 24.3]]) {
-    puffy(a, b, by + 35, fy - .3, 29, 44, F, 4, 1.2, .6);                         // seat cushion (crown → 45)
-    const e = .9, y = fy - .3 - e;
-    for (const z of [29 + e, 44 - e]) piping([V(a + 3, z, y), V(b - 3, z, y)], PF, false);
+    const sc = puffy(a, b, by + 35, fy - .3, 29, 44, F, 4, 1.2, .6);              // seat cushion (crown → 45)
+    const sw = (b - a) * S, sh = 15 * S, sd = (fy - .3 - (by + 35)) * S, pf = { top:1.2 * S, front:.6 * S };
+    boxPiping(sw, sh, sd, 4 * S, 'y',  1, PF, G.furniture, pf, sc.position);       // top perimeter welt seam
+    boxPiping(sw, sh, sd, 4 * S, 'y', -1, PF, G.furniture, pf, sc.position);       // bottom perimeter welt seam
   }
-  for (const [a, b] of [[sx0 + 24.6, mid - .4], [mid + .4, sx1 - 24.6]]) {      // back cushions, gently reclined
+  for (const [a, b] of [[sx0 + 24.6, mid - .4], [mid + .4, sx1 - 24.6]]) {        // back cushions, gently reclined
     const cm = puffy(a, b, by + 14, by + 35, 43, 83, F, 5, 1.2, 2.2), g = new THREE.Group();
     g.position.copy(cm.position); G.furniture.remove(cm); cm.position.set(0, 0, 0); g.add(cm);
-    const w = (b - a) * S / 2 - .0118, h = 40 * S / 2 - .0118, d = 21 * S / 2 - .0118;
-    piping([new THREE.Vector3(-w, -h, d), new THREE.Vector3(w, -h, d), new THREE.Vector3(w, h, d), new THREE.Vector3(-w, h, d)], PF, true, g);
-    piping([new THREE.Vector3(-w, h, -d), new THREE.Vector3(w, h, -d)], PF, false, g);
+    const bw = (b - a) * S, bh = 40 * S, bd = 21 * S, pf = { top:1.2 * S, front:2.2 * S };
+    boxPiping(bw, bh, bd, 5 * S, 'z',  1, PF, g, pf);                              // front perimeter welt seam
+    boxPiping(bw, bh, bd, 5 * S, 'z', -1, PF, g, pf);                              // back perimeter welt seam
     g.rotation.x = -.13; G.furniture.add(g);
   }
   for (const top of G.furniture.children.slice(n0)) top.traverse(o => {      // real-scale metre UVs across arms, seats & back cushions (upright on fronts, front-to-back on tops)
@@ -3420,11 +3420,82 @@ function contactShadow(x0, x1, y0, y1, z = .18, opacity = .32) {
   m.renderOrder = 1; m.userData.noGI = true; m.userData.noBatch = true; m.raycast = () => {};
   G.furniture.add(m);
 }
-// Piped seam: a thin fabric cord along a polyline of world points
+// Piped seam: a thin tailored upholstery welt cord nestled snugly along a rounded-box or puffy-cushion face seam
+const PIPE_R = .0028;                                                // 5.6 mm diameter welt cord, half-nestled into the seam
+function _puffDeform(p, w, h, d, pf) {
+  if (!pf) return p;
+  const u = THREE.MathUtils.clamp(p.x / (w / 2), -1, 1), tt = THREE.MathUtils.clamp(p.y / (h / 2), -1, 1), v = THREE.MathUtils.clamp(p.z / (d / 2), -1, 1);
+  const cu = 1 - u * u, cv = 1 - v * v, ct = 1 - tt * tt;
+  if (tt > 0) p.y += pf.top * cu * cv * tt;
+  if (v > 0) p.z += pf.front * cu * ct * v;
+  p.x *= 1 + .015 * ct * cv;
+  return p;
+}
+function boxPiping(w, h, d, r, axis, sign, mat, parent = G.furniture, pf = null, offset = null) {
+  const R = Math.min(r, w / 2, h / 2, d / 2), Re = R + PIPE_R * .38, c45 = Math.SQRT1_2;
+  const hx = w / 2 - R, hy = h / 2 - R, hz = d / 2 - R;
+  const [ua, va, wa] = axis === 'z' ? [hx, hy, hz] : [hx, hz, hy];
+  const cr = Re * c45, wOut = sign * (wa + cr);
+  const pts = [], nArc = 6, nEdge = 6;
+  const corners = [[1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI], [1, -1, Math.PI * 1.5]];
+  const toVec = (u, v) => {
+    const p = axis === 'z' ? new THREE.Vector3(u, v, wOut) : new THREE.Vector3(u, wOut, v);
+    _puffDeform(p, w, h, d, pf);
+    if (offset) p.add(offset);
+    return p;
+  };
+  for (let c = 0; c < 4; c++) {
+    const [su, sv, a0] = corners[c], [nsu, nsv, na0] = corners[(c + 1) % 4];
+    for (let i = 0; i <= nArc; i++) {
+      const a = a0 + (i / nArc) * (Math.PI / 2);
+      pts.push(toVec(su * ua + Math.cos(a) * cr, sv * va + Math.sin(a) * cr));
+    }
+    // intermediate points along the straight edge so puffy crown bends smoothly
+    const u0 = su * ua + Math.cos(a0 + Math.PI / 2) * cr, v0 = sv * va + Math.sin(a0 + Math.PI / 2) * cr;
+    const u1 = nsu * ua + Math.cos(na0) * cr, v1 = nsv * va + Math.sin(na0) * cr;
+    for (let i = 1; i < nEdge; i++) { const t = i / nEdge; pts.push(toVec(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t)); }
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal', .25);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, PIPE_R, 10, true), mat);
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m); return m;
+}
+function armTopPiping(w, h, d, r, mat, parent, offset) {             // top left & right armrest seams curving cleanly into front/back loops
+  const R = Math.min(r, w / 2, h / 2, d / 2), Re = R + PIPE_R * .38, c45 = Math.SQRT1_2;
+  const hx = w / 2 - R, hy = h / 2 - R, hz = d / 2 - R;
+  for (const sx of [-1, 1]) {
+    const pts = [], nEnd = 5;
+    // curve smoothly from back face loop's top corner (at 45° spherical corner) onto the top-side ridge
+    for (let i = 0; i <= nEnd; i++) {
+      const t = i / nEnd, ang = (1 - t) * (Math.PI / 4);             // latitude toward -Z: 45° → 0°
+      const xy = Math.cos(ang) * c45;                                // stays on sphere of radius Re!
+      const p = new THREE.Vector3(sx * (hx + Re * xy), hy + Re * xy, -(hz + Re * Math.sin(ang)));
+      if (offset) p.add(offset);
+      pts.push(p);
+    }
+    for (let i = 1; i < 6; i++) {
+      const z = -hz + (2 * hz) * (i / 6);
+      const p = new THREE.Vector3(sx * (hx + Re * c45), hy + Re * c45, z);
+      if (offset) p.add(offset);
+      pts.push(p);
+    }
+    for (let i = 0; i <= nEnd; i++) {
+      const t = i / nEnd, ang = t * (Math.PI / 4);
+      const xy = Math.cos(ang) * c45;
+      const p = new THREE.Vector3(sx * (hx + Re * xy), hy + Re * xy, hz + Re * Math.sin(ang));
+      if (offset) p.add(offset);
+      pts.push(p);
+    }
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', .25);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, PIPE_R, 10, false), mat);
+    m.castShadow = m.receiveShadow = true;
+    parent.add(m);
+  }
+}
 function piping(pts, mat, closed = true, parent = G.furniture) {
   const P = closed ? [...pts, pts[0]] : pts, path = new THREE.CurvePath();
   for (let i = 0; i < P.length - 1; i++) path.add(new THREE.LineCurve3(P[i], P[i + 1]));
-  const m = new THREE.Mesh(new THREE.TubeGeometry(path, (P.length - 1) * 24, mat === FM.pipeWhite ? .006 : .0045, 8, false), mat);   // contrast piping a touch fuller
+  const m = new THREE.Mesh(new THREE.TubeGeometry(path, (P.length - 1) * 24, .0032, 8, false), mat);
   m.castShadow = m.receiveShadow = true;
   parent.add(m); return m;
 }
@@ -3453,16 +3524,27 @@ function boucleChair(cx, cy, rotY, legMat = M.walnut, chunky = false) {
 const ALEA_COLORS = [
   ['aleaMarrone','Dark brown chenille','#46372d'], ['aleaEcru','Ecru chenille','#e2dacb'],
 ];
-const PIPE_SW = 'inset 0 0 0 3px #eee7d8, inset 0 0 0 4px rgba(0,0,0,.16)';
+const PIPE_SW = 'inset 0 0 0 3px #ede6d6, inset 0 0 0 4px rgba(0,0,0,.18)';
 const KIVIK_COLORS = [
-  ['oviedo18', 'Oviedo 18 · olive chenille velvet', '#79785a'],
-  ['dalton28', 'Dalton 28 · olive bouclé',          '#5e5e4c'],
+  ['oviedo18',  'Oviedo 18 · olive chenille velvet',      '#6e6f53'],
+  ['oviedo24',  'Oviedo 24 · sand taupe chenille velvet', '#a89d8a'],
+  ['riviera37', 'Riviera 37 · sage micro-velvet',         '#91977f'],
+  ['dalton28',  'Dalton 28 · olive bouclé',               '#5d5d4b'],
+  ['dalton04',  'Dalton 04 · oatmeal bouclé',             '#c5bdac'],
 ].map(([id, name, hex]) => [id, `${name} · cream-white piping`, hex, PIPE_SW]);
 const SOFA_COLORS = [...ALEA_COLORS, ...KIVIK_COLORS];
 const _white = new THREE.Color(0xffffff);
 function fabric(def) {
   const pal = pickItem('sofa').colors || [], c = pal.find(s => s[0] === CHOICE.sofaColor) || pal[0];
-  if (c) { def.color.set(c[2]); if (def.sheenColor) { const v = Math.max(...[1, 3, 5].map(i => parseInt(c[2].slice(i, i + 2), 16))); def.sheenColor.set(c[2]).lerp(_white, .4 * Math.min(1, v / 169) ** 2); } }
+  if (c) {
+    def.color.set(c[2]);
+    const g = def.userData?.linGain;
+    if (g) def.color.setRGB(Math.min(.96, def.color.r * g), Math.min(.96, def.color.g * g), Math.min(.96, def.color.b * g));
+    if (def.sheenColor) {
+      const mix = def.userData?.sheenMix ?? (.4 * Math.min(1, Math.max(...[1, 3, 5].map(i => parseInt(c[2].slice(i, i + 2), 16))) / 169) ** 2);
+      def.sheenColor.set(c[2]).lerp(_white, mix);
+    }
+  }
   return def;
 }
 function diningTarsele(open) {
@@ -4795,7 +4877,7 @@ function startTouchWalk() {
   persp.rotation.set(pitch, yaw, 0);
   $('walktext').textContent = 'Left thumb: move · right thumb: look around';
   if (innerWidth < 640) setCollapsed(true);
-  $('walk-exit').hidden = false; $('walk-measure').hidden = false; setVis('walkhint', true); setVis('cross', true); setLabels(false); setHover(null); syncButtons();
+  $('walk-exit').hidden = false; $('walk-measure').hidden = false; setVis('walkhint', true); setVis('cross', true); setLabels(false); syncButtons();
 }
 function endTouchWalk() {
   if (!touchWalk) return;
@@ -5095,7 +5177,7 @@ const pb = $('pbody'), cb = $('collapse');
 function setCollapsed(c) { pb.hidden = c; cb.textContent = c ? 'Controls' : 'Hide'; cb.setAttribute('aria-expanded', String(!c)); }
 cb.onclick = () => setCollapsed(!pb.hidden);
 if (innerWidth < 640) setCollapsed(true);
-if (isTouch) document.querySelector('.hint').textContent = 'One finger to rotate · two fingers to zoom and pan · tap a room to see its measurements. In Walk mode: left thumb to move, right thumb to look around.';
+if (isTouch) document.querySelector('.hint').textContent = 'One finger to rotate · two fingers to zoom and pan. In Walk mode: left thumb to move, right thumb to look around.';
 
 // area check table
 (function () {
@@ -5108,37 +5190,16 @@ if (isTouch) document.querySelector('.hint').textContent = 'One finger to rotate
   console.table(PLAN.rooms.map(r => ({ room:r.name, model:+area(r.poly).toFixed(3), drawing:r.drawing })));
 })();
 
-// hover / tap info
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let hovered = null;
-function pick(e) {
-  const b = renderer.domElement.getBoundingClientRect();
-  ndc.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
-  ray.setFromCamera(ndc, cam);
-  const hit = ray.intersectObjects(floorMeshes, false)[0];
-  setHover(hit ? hit.object : null);
-}
-function setHover(m) {
-  if (m === hovered) return;
-  if (hovered) hovered.material.emissive.setHex(0x000000);
-  hovered = m;
-  const info = $('info');
-  if (!m) { info.hidden = true; return; }
-  m.material.emissive.setHex(0x1d4a40); m.material.emissiveIntensity = .35;
-  const r = m.userData.room;
-  info.innerHTML = `<b>${r.name}</b><dl><dt>Dimensions</dt><dd>${r.size} cm</dd><dt>Area</dt><dd>${area(r.poly).toFixed(2)} m²</dd><dt>Ceiling</dt><dd>${((r.h - lvl(...(r.label ?? cen(r.poly)))) / 100).toFixed(2)} m</dd><dt>Floor level</dt><dd>+${lvl(...(r.label ?? cen(r.poly)))} cm</dd><dt>Flooring</dt><dd>${({ parquet:'bleached Boen oak', greige:'greige porcelain', travFloor:'travertine-look porcelain', tile:'ceramic tile', wood:'oak parquet' })[r.floor]}</dd></dl>`;
-  info.hidden = false;
-}
+// door / lamp click interaction
 renderer.domElement.addEventListener('pointermove', e => {
   if (walking() || e.buttons !== 0 || e.pointerType !== 'mouse') return;
   const dr = doorAtEvent(e) || lampAtEvent(e); renderer.domElement.style.cursor = dr ? 'pointer' : '';
-  if (dr) setHover(null); else pick(e);
 });
-renderer.domElement.addEventListener('pointerleave', () => setHover(null));
 let downAt = null;
 renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener('pointerup', e => {
   if (walking() || touchWalk || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) >= 5) return;
-  const dr = doorAtEvent(e); if (dr) toggleDoor(dr); else { const lp = lampAtEvent(e); if (lp) toggleLamp(lp); else pick(e); }
+  const dr = doorAtEvent(e); if (dr) toggleDoor(dr); else { const lp = lampAtEvent(e); if (lp) toggleLamp(lp); }
 });
 
 /* ===================== quality: GTAO, sun through the windows, sky ===================== */
