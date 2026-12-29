@@ -3135,8 +3135,8 @@ const FM = {
   pillowBeige: new THREE.MeshPhysicalMaterial({ color:0xd9d1c4, roughness:.92, diffuseRoughness:.75 }),
   pillowGrey: new THREE.MeshPhysicalMaterial({ color:0x8c8b86, roughness:.92, diffuseRoughness:.75 }),
   loreaChenille: new THREE.MeshPhysicalMaterial({ color:0x6c765d, roughness:.95, roughnessMap:loreaChenilleMaps.rough, map:loreaChenilleMaps.map, normalMap:loreaChenilleMaps.normal, normalScale:new THREE.Vector2(.9, .9), diffuseRoughness:.88, sheen:.95, sheenRoughness:.45, sheenColor:0xb4bea5 }),
-  pipeWhite: new THREE.MeshStandardMaterial({ color:0xf7f5f0, roughness:.88 }),   // contrast piping (white)
-  kivik:  new THREE.MeshPhysicalMaterial({ color:0xc6b9a3, map:wallCloudTex, roughness:.96, diffuseRoughness:.85, sheen:.55, sheenRoughness:.65, sheenColor:0xf0e8da, bumpMap:wovenTex, bumpScale:1.15 }),     // Tallmyra: nubby woven with subtle textile tonal depth
+  pipeWhite: new THREE.MeshStandardMaterial({ color:0xeee7d8, roughness:.88 }),   // contrast piping (cream-white)
+  kivik:  new THREE.MeshPhysicalMaterial({ color:0x79785a, map:wallCloudTex, roughness:.95, diffuseRoughness:.85, sheen:.65, sheenRoughness:.58, sheenColor:0xc7c6ae, bumpMap:wovenTex, bumpScale:1.0 }),
   rug:    new THREE.MeshPhysicalMaterial({ color:0xd2c8b7, roughness:1, diffuseRoughness:.88, bumpMap:wovenTex, bumpScale:2 }),
   liberty: new THREE.MeshStandardMaterial({ color:0xdcd0bd, roughness:1, bumpMap:wovenTex, bumpScale:.6 }),
   veliro: new THREE.MeshPhysicalMaterial({ color:0xcdbfa6, roughness:.95, diffuseRoughness:.82, sheen:.7, sheenRoughness:.6, sheenColor:0xfff3df, bumpMap:wovenTex, bumpScale:.6 }),   // cream chenille (photo)
@@ -3164,10 +3164,31 @@ lazyProp(FM, 'emperador',      () => new THREE.MeshStandardMaterial({ color:0xff
 lazyProp(FM, 'alvarTrav',      () => { const m = makeAlvarTravMaps(); return new THREE.MeshPhysicalMaterial({ color:0xffffff, roughness:.76, roughnessMap:m.rough, map:m.map, normalMap:m.normal, normalScale:new THREE.Vector2(.46, .46), diffuseRoughness:.48, clearcoat:.08, clearcoatRoughness:.52, ior:1.48, envMapIntensity:.92 }); });
 lazyProp(FM, 'milanoWalnut',   () => new THREE.MeshPhysicalMaterial({ color:0xe2b494, roughness:.62, map:scanTex(WALNUT_DIFF, 1, 1, true), normalMap:scanTex(WALNUT_NOR, 1, 1), normalScale:new THREE.Vector2(.42, .42), roughnessMap:scanTex(WALNUT_ROUGH, 1, 1), diffuseRoughness:.44, clearcoat:.10, clearcoatRoughness:.46, ior:1.48, envMapIntensity:.95 }));
 lazyProp(FM, 'sorellApron',    () => new THREE.MeshPhysicalMaterial({ color:0x6d4a35, roughness:.46, metalness:.25, clearcoat:.10, clearcoatRoughness:.40, envMapIntensity:1.0 }));
-lazyProp(FM, 'kivikCord',      () => {      // Samsala corduroy: rounded ribs every 7 mm (UVs in metres), darker in the grooves
-  const N = 128, K = 4, rib = x => Math.pow(Math.abs(Math.sin((x + .5) / N * K * Math.PI)), .6), hc = fieldCanvas(N, x => rib(x)), cc = fieldCanvas(N, x => .74 + .26 * rib(x));
-  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(1 / (K * .007), 1 / (K * .007));
-  return new THREE.MeshPhysicalMaterial({ color:0xffffff, map, normalMap:reliefTex(hc, map, 5), normalScale:new THREE.Vector2(.7, .7), roughness:.95, diffuseRoughness:.85, sheen:.5, sheenRoughness:.5 });
+lazyProp(FM, 'sofaOviedo',     () => {      // Oviedo 18: plush ribbed velvet-chenille (UVs in metres) with fine slubbed vertical ribs & soft pile variation
+  const N = 256, vRib = (x, y) => {
+    const u = x / N, v = y / N;
+    const rib = .5 + .5 * Math.sin(u * Math.PI * 2 * 36 + .5 * Math.sin(v * Math.PI * 2 * 5));
+    const weft = .5 + .5 * Math.sin(v * Math.PI * 2 * 54);
+    const slub = .5 + .5 * Math.sin((u * 7 + v * 3) * Math.PI * 2) * Math.cos((u * 5 - v * 9) * Math.PI * 2);
+    return .55 * rib + .25 * weft + .20 * slub;
+  };
+  const hc = fieldCanvas(N, (x, y) => vRib(x, y));
+  const cc = fieldCanvas(N, (x, y) => .84 + .22 * vRib(x, y));
+  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(6.5, 6.5);
+  return new THREE.MeshPhysicalMaterial({ color:0x79785a, map, normalMap:reliefTex(hc, map, 2.6), normalScale:new THREE.Vector2(.75, .75), roughnessMap:PBR_SCAN.velvetR, roughness:.92, diffuseRoughness:.84, sheen:.92, sheenRoughness:.44, sheenColor:0xc7c6ae });
+});
+lazyProp(FM, 'sofaDalton',     () => {      // Dalton 28: chunky looped olive-moss bouclé (UVs in metres) using scanned bouclé normal & roughness maps
+  const bN = scanTex(BOUCLE_NOR, 4.5, 4.5), bR = scanTex(BOUCLE_ROUGH, 4.5, 4.5);
+  const N = 256, loop = (x, y) => {
+    const u = x / N, v = y / N;
+    const a = Math.sin(u * Math.PI * 2 * 29 + Math.cos(v * Math.PI * 2 * 23) * 1.4);
+    const b = Math.cos(v * Math.PI * 2 * 31 - Math.sin(u * Math.PI * 2 * 19) * 1.4);
+    const c = Math.sin((u + v) * Math.PI * 2 * 17);
+    return .5 + .22 * a + .22 * b + .08 * c;
+  };
+  const cc = fieldCanvas(N, (x, y) => .82 + .30 * loop(x, y));
+  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(4.5, 4.5);
+  return new THREE.MeshPhysicalMaterial({ color:0x5e5e4c, map, normalMap:bN, normalScale:new THREE.Vector2(1.15, 1.15), roughnessMap:bR, roughness:.97, diffuseRoughness:.90, sheen:.46, sheenRoughness:.72, sheenColor:0xa8a894 });
 });
 lazyProp(FM, 'mirelBack',      () => new THREE.MeshStandardMaterial({ color:0xb9a597, roughness:.9, bumpMap:wovenTex, bumpScale:.3 }));
 lazyProp(FM, 'mirelBackDark',  () => new THREE.MeshStandardMaterial({ color:0x8c7f78, roughness:.9, bumpMap:wovenTex, bumpScale:.3 }));
@@ -3290,8 +3311,8 @@ function sofaKivik() {
   // IKEA KIVIK 3-seat (product photo + catalogue): 228 × 95, h 83, seat 180 × 60 at h 45. Boxy full-depth arms 24 cm
   // wide with flat tops (h ~60 from the photo, not published), a plain upholstered base, two 90 cm seat cushions, two tall back
   // cushions leaning on a low back frame, piped seams everywhere, small black block feet under the arms.
-  const sx1 = SOFA_RIGHT_X, sx0 = sx1 - 228, by = SOFA_BACK_Y, D = 95, fy = by + D, cord = CHOICE.sofaColor.startsWith('samsala'), F = fabric(cord ? FM.kivikCord : FM.kivik), n0 = G.furniture.children.length, mid = (sx0 + sx1) / 2;
-  const PF = FM.pipeWhite;                                                         // white contrast piping on all KIVIK covers
+  const sx1 = SOFA_RIGHT_X, sx0 = sx1 - 228, by = SOFA_BACK_Y, D = 95, fy = by + D, isDalton = CHOICE.sofaColor === 'dalton28', F = fabric(isDalton ? FM.sofaDalton : FM.sofaOviedo), n0 = G.furniture.children.length, mid = (sx0 + sx1) / 2;
+  const PF = FM.pipeWhite;                                                         // cream-white contrast piping on both covers
   const H0 = 2.5, AH = 60, V = (x, z, y) => new THREE.Vector3(wx(x), z * S, wz(y));
   for (const [a, b] of [[sx0, sx0 + 24], [sx1 - 24, sx1]]) {
     soft(a, b, by, fy, H0, AH, F, 2.5);                                          // arm block
@@ -3315,7 +3336,7 @@ function sofaKivik() {
     piping([new THREE.Vector3(-w, h, -d), new THREE.Vector3(w, h, -d)], PF, false, g);
     g.rotation.x = -.13; G.furniture.add(g);
   }
-  if (cord) for (const top of G.furniture.children.slice(n0)) top.traverse(o => {      // corduroy: real-scale ribs, upright on the fronts and front-to-back on the tops
+  for (const top of G.furniture.children.slice(n0)) top.traverse(o => {      // real-scale metre UVs across arms, seats & back cushions (upright on fronts, front-to-back on tops)
     if (o.material !== F) return;
     const P = o.geometry.attributes.position, Nn = o.geometry.attributes.normal, UV = o.geometry.attributes.uv;
     for (let i = 0; i < P.count; i++) {
@@ -3432,22 +3453,11 @@ function boucleChair(cx, cy, rotY, legMat = M.walnut, chunky = false) {
 const ALEA_COLORS = [
   ['aleaMarrone','Dark brown chenille','#46372d'], ['aleaEcru','Ecru chenille','#e2dacb'],
 ];
-const PIPE_SW = 'inset 0 0 0 3px #f7f5f0, inset 0 0 0 4px rgba(0,0,0,.14)';
+const PIPE_SW = 'inset 0 0 0 3px #eee7d8, inset 0 0 0 4px rgba(0,0,0,.16)';
 const KIVIK_COLORS = [
-  ['tallmyraBeige','Tallmyra beige','#a99c8c'],
-  // the 3-seat covers IKEA sells today (Dec 2026); colours measured on the back cushion of each product photo
-  ['somnerydBianco','Somneryd off-white','#e8e6da'],
-  ['tibblebyBeige','Tibbleby light beige','#c3beae'],
-  ['somnerydBeige','Somneryd light brown-beige','#aca794'],
-  ['tibblebyMarrone','Tibbleby brown-beige','#a8926b'],
-  ['kelingeMarrone','Kelinge red-brown','#863c21'],
-  ['tibblebyRosso','Tibbleby dark red','#6b433d'],
-  ['samsalaMarrone','Samsala dark brown · corduroy','#392414'],
-  ['samsalaVerde','Samsala dark yellow-green · corduroy','#494c2e'],
-  ['somnerydTurchese','Somneryd dark turquoise','#135755'],
-  ['somnerydBlu','Somneryd dark blue','#0b171d'],
-  ['samsalaGrigio','Samsala dark grey · corduroy','#4c4e4c'],
-].map(([id, name, hex]) => [id, `${name} · white piping`, hex, PIPE_SW]);
+  ['oviedo18', 'Oviedo 18 · olive chenille velvet', '#79785a'],
+  ['dalton28', 'Dalton 28 · olive bouclé',          '#5e5e4c'],
+].map(([id, name, hex]) => [id, `${name} · cream-white piping`, hex, PIPE_SW]);
 const SOFA_COLORS = [...ALEA_COLORS, ...KIVIK_COLORS];
 const _white = new THREE.Color(0xffffff);
 function fabric(def) {
@@ -4500,7 +4510,7 @@ const CATALOG = {
 function placeChairs(seats, off, draw) {
   for (const [x, edge, side] of seats || []) draw(x, edge + side * off, side < 0 ? Math.PI : 0, side);
 }
-const DEFAULT_CHOICE = { sofa:'kivik', sofaColor:'tallmyraBeige', tvStand:'mirel', coffee:'none', rugColor:'orig', dining:'morbylanga', chairs:'jolieScuro', chairColor:'jolieGranoScuro', mirrorHandle:'gold', gres:'viola', sink:'white', tap:'black', lamps:'bayona', pendant:'amora', bed:'lorea160', bedColor:'salvia', bedWall:'bianco', nightstands:'gabrielle', wardrobe:'forsand' };
+const DEFAULT_CHOICE = { sofa:'kivik', sofaColor:'oviedo18', tvStand:'mirel', coffee:'none', rugColor:'orig', dining:'morbylanga', chairs:'jolieScuro', chairColor:'jolieGranoScuro', mirrorHandle:'gold', gres:'viola', sink:'white', tap:'black', lamps:'bayona', pendant:'amora', bed:'lorea160', bedColor:'salvia', bedWall:'bianco', nightstands:'gabrielle', wardrobe:'forsand' };
 const CHOICE = { ...DEFAULT_CHOICE };
 // restore the last selection on this device; any missing or no-longer-valid value falls back to the default
 try {
