@@ -172,11 +172,7 @@ const PLAN = {
     [R(556,595,76,149.5),0,10,'slot'],               // recessed plinth
     [R(556,601,73.9,151.5),10,80,'walnut'],
     [R(556,602,73.9,151.5),80,83,'sanitary'],
-    // Recess: tall 2+2-door cabinet (warm-grey fronts) + open shelving, walnut frame
-    [R(522,556,153.5,236),0,221,'tortora'],
-    [R(522,556,151.5,153.5),0,224,'walnut'], [R(522,556,236,238),0,224,'walnut'], [R(522,556,268.4,270.4),0,224,'walnut'],
-    [R(522,556,151.5,270.4),221,224,'walnut'],
-    ...[0,50,100,150,195].map(z => [R(524,556,238,268.4),z,z+2,'walnut']),
+    // Recess (bath 2): closed above 182 cm + 3 stacked painted-pine IKEA IVAR sliding-door cabinets + bathrobe bay: built in buildBath2Niche()
     [R(617,619,-6,28),213,215,'steel'],              // shower arm
     // Kitchen (all white) — tall units (first one holds the washing machine)
     [R(556,616,285.4,345.4),0,240,'kwhite'],
@@ -222,12 +218,14 @@ const PLAN = {
     // Bathroom 2 — greige paint, green vertical tiles on the shower back wall, travertine-look elsewhere
     ['x',556,-6.1,151.5,0,250,1,'paint',1],
     ['x',681,-6.1,81,0,250,-1,'paint',1], ['x',681,160.5,270.4,0,250,-1,'paint',1], ['x',681,81,160.5,210,250,-1,'paint',1],
-    ['y',-6.1,556,681,0,250,1,'paint',1], ['y',270.4,556,681,0,250,-1,'paint',1], ['x',522,151.5,270.4,224,250,1,'paint',1],
+    ['y',-6.1,556,681,0,250,1,'paint',1], ['y',270.4,522,681,0,250,-1,'paint',1],
+    ['x',556,151.5,270.4,182,250,1,'paint',1],                     // upper white wall closing the niche flush with the right wall
+    ['x',522,151.5,270.4,0,182,1,'paint',1],                       // smooth white back wall of the niche
+    ['y',151.5,522,556,0,182,1,'paint',1],                         // smooth white right inner wall of the niche
     ['y',-6.1,556,681,0,222,1,'greenTile',2],
     ['x',556,-6.1,63.9,0,222,1,'trav',2], ['x',681,-6.1,63.9,0,222,-1,'trav',2],
     ['y',63.9,556,606,0,222,-1,'trav',2], ['y',75.9,556,606,0,222,1,'trav',2], ['x',606,63.9,75.9,0,222,1,'trav',2],
     ['y',270.4,556,681,0,120,-1,'trav',2], ['x',681,75.9,81,0,120,-1,'trav',2], ['x',681,160.5,270.4,0,120,-1,'trav',2],
-    ['x',522,238,268.4,0,221,1,'greenTile',2],                     // tiled back of the open shelving
     ['x',556,86,140,105,190,1,'mirror',3],                         // rectangular mirror
   ],
   // JYSK REJSBY organic mirror (bath 1, 50 × 100 cm): [axis, faceAt, centreAlong, centreZ, halfWidth, halfHeight, dir]
@@ -323,11 +321,11 @@ vec4 giCell(vec3 P, vec3 N, vec3 bp, vec2 on) {
     float w = wrap * wrap + 0.2;                  // probes behind the surface count less
     vec2 m = texture2D(giDep, (tile * giDT + 1.0 + giOct(v / max(dist, 1e-4)) * (giDT - 2.0)) * giAtlas.zw).rg;
     if (dist > m.x) {                             // farther than what the probe sees that way: probably hidden from it
-      float vr = abs(m.x * m.x - m.y), dd = dist - m.x, ch = vr / (vr + dd * dd);
-      w *= max(ch * ch * ch, 0.03);
+      float vr = clamp(abs(m.y - m.x * m.x), 0.0005, 0.004), dd = dist - m.x, ch = vr / (vr + dd * dd);
+      w *= ch * ch * ch;
     }
     vec4 e = texture2D(giIrr, (tile * ${GI_IT}.0 + 1.0 + on * ${GI_IT - 2}.0) * giAtlas.xy);
-    w = max(w, 1e-6); if (w < 0.2) w *= w * w * 25.0;
+    w = max(w, 1e-6); if (w < 0.2) w *= (w * w) * 25.0;
     vec3 tw = mix(1.0 - a, a, o);
     w *= tw.x * tw.y * tw.z * e.a * e.a;          // e.a: 0 for a probe buried in a wall or a piece of furniture
     sum += e.rgb * w; ws += w;
@@ -336,7 +334,7 @@ vec4 giCell(vec3 P, vec3 N, vec3 bp, vec2 on) {
 }
 // irradiance arriving at P on a surface facing N (world space); V points from P toward the eye
 vec3 giIrradiance(vec3 P, vec3 N, vec3 V) {
-  vec3 bp = P + N * 0.07 + V * 0.05;              // step off the surface before asking the probes
+  vec3 bp = P + N * 0.07 + V * 0.07;              // step off the surface & toward the eye so closed-door seams never straddle into dark rooms behind them
   vec2 on = giOct(N);
   vec4 r = giCell(P, N, bp, on);
   if (r.a < 0.018) {                              // weak/occluded probe cell (tight cabinet/niche): smoothly blend with open-air cell along +N
@@ -2117,7 +2115,7 @@ function rebuildMasterWardrobe() {
   buildMasterWardrobe();
   renderer.shadowMap.needsUpdate = true;
 }
-function syncWardrobe() { for (const g of G.fittings.children) if (g.userData.slide !== undefined || g.userData.swing !== undefined) g.userData.open = !!DOOR_OPEN[g.userData.door]; }
+function syncWardrobe() { for (const g of G.fittings.children) if (g.userData.slide !== undefined || g.userData.slideZ !== undefined || g.userData.swing !== undefined) g.userData.open = !!DOOR_OPEN[g.userData.door]; }
 // White kitchen fronts (handle-less): door/drawer reveals as thin dark strips, copper finger channel (gola) under the top, white plinths
 const copperMat = brassMat;                     // gola in the same aged brass as the kitchen tap (owner's choice)
 function buildKitchenFronts() {
@@ -2352,10 +2350,480 @@ function buildBathDetails() {
   // Bath 2 vanity: mixer behind the integrated basin; two-drawer reveal + finger pull
   placed(560, 112.7, E, g => { const h = new THREE.Group(); h.position.y = .83; deckMixer(h); g.add(h); });
   for (const z of [30, 55]) prism(R(601, 601.4, 74.5, 151), z, z + .8, M.slot, G.fittings, { edges:false, cut:false });
-  // Bath 2 recess cabinet: door reveals and slim pulls
-  prism(R(556, 556.4, 194.2, 195.2), 1, 220, M.slot, G.fittings, { edges:false, cut:false });
-  prism(R(556, 556.4, 154, 235.5), 110, 111, M.slot, G.fittings, { edges:false, cut:false });
-  for (const [y, z0] of [[190, 120], [199, 120], [190, 60], [199, 60]]) prism(R(556, 557.6, y, y + 1.2), z0, z0 + 22, chrome, G.fittings, { edges:false, cut:false });
+}
+// Bathroom 2 niche (118.9 cm wide × 182 cm high × 34 cm deep, y = 151.5…270.4, x = 522…556):
+// Upper part (182…250 cm) closed flush with the right wall in smooth white plaster.
+// Right 80 cm (y = 151.5…231.5): three stacked IKEA IVAR sliding-door cabinets (004.943.94, 80 × 30 × 60 cm),
+// solid pine hand-painted matte white RAL 9010 with subtle grain/knots telegraphing through matte paint,
+// visible butt-joint carcass, recessed sliding tracks, and stepped handle-less overlapping doors.
+// Left 38.9 cm (y = 231.5…270.4): full-height open bay, two simple hooks on the back wall, one light-grey bathrobe.
+let _ivarMats = null;
+function ivarPineMats() {
+  if (_ivarMats) return _ivarMats;
+  const make = (vertical, seed) => {
+    const N = 1024;
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    const cH = document.createElement('canvas'); cH.width = cH.height = N; const gH = cH.getContext('2d');
+    let s = (seed * 7919 + 421) % 2147483647;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    // Matte white RAL 9010 base (#f1efe8) + neutral mid-grey relief base
+    g.fillStyle = '#f1efe8'; g.fillRect(0, 0, N, N);
+    gH.fillStyle = '#808080'; gH.fillRect(0, 0, N, N);
+    // Edge-glued narrow Scandinavian pine staves (~4.5 cm wide, vertical on doors/sides, horizontal on top/bottom)
+    const staves = 10, sw = N / staves;
+    for (let st = 0; st < staves; st++) {
+      const p0 = st * sw;
+      const dv = (rnd() - .5) * 4.5;
+      g.fillStyle = `rgb(${241 + dv | 0},${239 + dv | 0},${232 + dv * .9 | 0})`;
+      if (vertical) g.fillRect(p0, 0, sw, N); else g.fillRect(0, p0, N, sw);
+      const hv = 128 + (rnd() - .5) * 14 | 0;
+      gH.fillStyle = `rgb(${hv},${hv},${hv})`;
+      if (vertical) gH.fillRect(p0, 0, sw, N); else gH.fillRect(0, p0, N, sw);
+      // Hairline stave glue-joint micro-groove telegraphing faintly through matte white paint
+      if (st > 0) {
+        g.fillStyle = 'rgba(176,168,154,.20)';
+        gH.fillStyle = 'rgba(66,66,66,.60)';
+        if (vertical) { g.fillRect(p0 - .6, 0, 1.2, N); gH.fillRect(p0 - .8, 0, 1.6, N); }
+        else { g.fillRect(0, p0 - .6, N, 1.2); gH.fillRect(0, p0 - .8, N, 1.6); }
+      }
+      // Faint pine cathedral arches & long fine grain lines under hand-painted matte white
+      g.save(); gH.save();
+      if (vertical) { g.beginPath(); g.rect(p0, 0, sw, N); g.clip(); gH.beginPath(); gH.rect(p0, 0, sw, N); gH.clip(); }
+      else { g.beginPath(); g.rect(0, p0, N, sw); g.clip(); gH.beginPath(); gH.rect(0, p0, N, sw); gH.clip(); }
+      const ac = p0 + (.25 + rnd() * .5) * sw, al = (.1 + rnd() * .8) * N;
+      for (let r = 0; r < 15; r++) {
+        const ra = 4 + r * (sw / 11), rl = 45 + r * (34 + rnd() * 14);
+        const col = r % 2 ? `rgba(198,190,175,${.14 + rnd() * .10})` : `rgba(250,249,245,${.13 + rnd() * .08})`;
+        const hCol = r % 2 ? `rgba(98,98,98,${.32 + rnd() * .16})` : `rgba(150,150,150,${.22 + rnd() * .12})`;
+        for (const [ctx, stroke] of [[g, col], [gH, hCol]]) {
+          ctx.strokeStyle = stroke; ctx.lineWidth = 1.0 + rnd() * 1.6;
+          ctx.beginPath();
+          if (vertical) ctx.ellipse(ac, al, ra, rl, 0, 0, Math.PI * 2);
+          else ctx.ellipse(al, ac, rl, ra, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      for (let i = 0; i < 18; i++) {
+        const off = p0 + rnd() * sw, drift = (rnd() - .5) * 6;
+        const dark = rnd() < .55;
+        g.strokeStyle = dark ? `rgba(190,183,168,${.09 + rnd() * .08})` : `rgba(252,251,248,${.09 + rnd() * .06})`;
+        g.lineWidth = .7 + rnd() * 1.5;
+        gH.strokeStyle = dark ? `rgba(106,106,106,${.24 + rnd() * .16})` : `rgba(146,146,146,${.18 + rnd() * .12})`;
+        gH.lineWidth = .9 + rnd() * 1.6;
+        for (const ctx of [g, gH]) {
+          ctx.beginPath();
+          if (vertical) { ctx.moveTo(off, 0); ctx.bezierCurveTo(off + drift, N * .33, off - drift, N * .66, off + drift * .5, N); }
+          else { ctx.moveTo(0, off); ctx.bezierCurveTo(N * .33, off + drift, N * .66, off - drift, N, off + drift * .5); }
+          ctx.stroke();
+        }
+      }
+      // Occasional subtle painted-over pine knots (never bare wood — soft pale warm-grey ghosting + subtle relief ring)
+      if (rnd() < .36) {
+        const ka = p0 + (.24 + rnd() * .52) * sw, kl = (.12 + rnd() * .76) * N;
+        const rA = 5.0 + rnd() * 5.8, rL = rA * (1.7 + rnd() * .9);
+        const gr = g.createRadialGradient(vertical ? ka : kl, vertical ? kl : ka, 1, vertical ? ka : kl, vertical ? kl : ka, rL);
+        gr.addColorStop(0, 'rgba(174,165,149,.30)');
+        gr.addColorStop(.55, 'rgba(188,180,165,.17)');
+        gr.addColorStop(1, 'rgba(241,239,232,0)');
+        g.fillStyle = gr;
+        g.beginPath();
+        if (vertical) g.ellipse(ka, kl, rA, rL, (rnd() - .5) * .18, 0, Math.PI * 2);
+        else g.ellipse(kl, ka, rL, rA, (rnd() - .5) * .18, 0, Math.PI * 2);
+        g.fill();
+        // Subtle knot growth-ring halo in colour & relief
+        for (let k = 1; k <= 3; k++) {
+          g.strokeStyle = `rgba(182,174,160,${.17 / k})`; g.lineWidth = 1.2;
+          gH.strokeStyle = `rgba(88,88,88,${.40 / k})`; gH.lineWidth = 1.5;
+          for (const ctx of [g, gH]) {
+            ctx.beginPath();
+            if (vertical) ctx.ellipse(ka, kl, rA * (1 + k * .48), rL * (1 + k * .58), 0, 0, Math.PI * 2);
+            else ctx.ellipse(kl, ka, rL * (1 + k * .58), rA * (1 + k * .48), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+      g.restore(); gH.restore();
+    }
+    // Ultra-subtle hand-brushed matte paint micro-strokes along grain
+    for (let i = 0; i < 180; i++) {
+      const a = rnd() * N, b = rnd() * N, len = 80 + rnd() * 220;
+      g.strokeStyle = rnd() < .5 ? 'rgba(255,254,251,.05)' : 'rgba(216,212,202,.045)';
+      g.lineWidth = .6 + rnd() * 1.1;
+      g.beginPath();
+      if (vertical) { g.moveTo(a, b); g.lineTo(a, b + len); } else { g.moveTo(a, b); g.lineTo(a + len, b); }
+      g.stroke();
+    }
+    const diff = new THREE.CanvasTexture(c);
+    diff.wrapS = diff.wrapT = THREE.RepeatWrapping; diff.colorSpace = THREE.SRGBColorSpace; diff.anisotropy = MAX_ANISO;
+    const norm = reliefTex(cH, diff, 1.5, 512);
+    return new THREE.MeshPhysicalMaterial({
+      color:0xffffff, map:diff, normalMap:norm, normalScale:new THREE.Vector2(.46, .46),
+      roughness:.94, diffuseRoughness:.78, specularIntensity:.14, metalness:0, clearcoat:0, envMapIntensity:.52,
+    });
+  };
+  // Plush cotton-terry towel micro-texture (soft irregular loops + subtle waffle weave for the hanging bathrobe)
+  const terryTex = (() => {
+    const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    const cH = document.createElement('canvas'); cH.width = cH.height = N; const gH = cH.getContext('2d');
+    let s = 31337; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const img = g.createImageData(N, N), hImg = gH.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = (y * N + x) * 4;
+      const weave = Math.sin(x * .85) * Math.sin(y * .85) * .35 + (rnd() - .5) * .85 + (rnd() - .5) * .45;
+      const v = Math.max(0, Math.min(255, 200 + weave * 20));
+      img.data[i] = v; img.data[i + 1] = v + 1; img.data[i + 2] = v + 1; img.data[i + 3] = 255;
+      const hv = Math.max(0, Math.min(255, 128 + weave * 62));
+      hImg.data[i] = hImg.data[i + 1] = hImg.data[i + 2] = hv; hImg.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); gH.putImageData(hImg, 0, 0);
+    const diff = new THREE.CanvasTexture(c);
+    diff.wrapS = diff.wrapT = THREE.RepeatWrapping; diff.repeat.set(9, 14); diff.colorSpace = THREE.SRGBColorSpace; diff.anisotropy = MAX_ANISO;
+    const norm = reliefTex(cH, diff, 2.8, 512);
+    return { diff, norm };
+  })();
+  _ivarMats = {
+    vert: [make(true, 11), make(true, 29), make(true, 47)],
+    horiz: [make(false, 17), make(false, 37), make(false, 59)],
+    trackTop: new THREE.MeshStandardMaterial({ color:0x4a4c4d, roughness:.72, metalness:.12 }),
+    trackBot: new THREE.MeshStandardMaterial({ color:0xd0d2d0, roughness:.46, metalness:.42, envMapIntensity:.85 }),
+    seam: new THREE.MeshStandardMaterial({ color:0x8a867e, roughness:.94 }),
+    joint: new THREE.MeshStandardMaterial({ color:0xc2bdb2, roughness:.9 }),
+    bolt: new THREE.MeshStandardMaterial({ color:0xdad8d2, roughness:.55, metalness:.32 }),
+    hook: new THREE.MeshStandardMaterial({ color:0xb89c68, roughness:.34, metalness:.68, envMapIntensity:1.15 }),
+    robe: new THREE.MeshPhysicalMaterial({
+      color:0xf8f9f8, map:terryTex.diff, normalMap:terryTex.norm, normalScale:new THREE.Vector2(1.05, 1.05),
+      vertexColors:true, roughness:.97, diffuseRoughness:.94, sheen:.58, sheenRoughness:.86, sheenColor:0xeaedec,
+      envMapIntensity:.46, side:THREE.DoubleSide,
+    }),
+  };
+  return _ivarMats;
+}
+function buildBath2Niche() {
+  const L = lvl(540, 200);                           // Bathroom 2 floor (+27 cm)
+  const X_BACK = 522, X_FRONT = 556, X_FLUSH = 556.3;// back wall, structural edge, finished paint plane
+  const Y_RIGHT = 151.5, Y_LEFT = 270.4;             // right wall (next to vanity), left wall (next to bidet)
+  const NICHE_H = 182, CEIL_H = 250;                 // 182 cm niche clear height, 250 cm clear ceiling (277 abs)
+  const mats = ivarPineMats();
+
+  // 1. Solid upper white wall closing the niche from 182 cm up to the 250 cm ceiling (flush with right wall)
+  prism(R(X_BACK, X_FRONT, Y_RIGHT, Y_LEFT), L + NICHE_H, L + CEIL_H, M.wall, G.fittings, { edges:false });
+
+  // Helper to place a softly beveled solid-pine board (x0..x1, y0..y1, z0..z1 in cm above floor L)
+  const ivarG = new THREE.Group(); G.fittings.add(ivarG);
+  const board = (x0, x1, y0, y1, z0, z1, mat, r = .0016, parent = ivarG) => {
+    if (L + z0 >= CUT) return null;
+    const zTop = Math.min(z1, CUT - L); if (zTop - z0 < .15) return null;
+    const w = (x1 - x0) * S, h = (zTop - z0) * S, d = (y1 - y0) * S;
+    const rad = Math.min(r, w * .35, h * .35, d * .35);
+    const geo = rad > .0002 ? new RoundedBoxGeometry(w, h, d, 2, rad) : new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(wx((x0 + x1) / 2), (L + (z0 + zTop) / 2) * S, wz((y0 + y1) / 2));
+    m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+
+  // 2. Three stacked IKEA IVAR sliding-door cabinets (004.943.94): 80 cm W × 30 cm D × 60 cm H each, doors closed.
+  // Flush with right wall (y = 151.5) and front edge of niche (x = 556.3); thin visible seam between stacked units.
+  const CW = 80.0, CD = 30.0, T = 1.85;              // exact IVAR 80×30×60 dimensions & ~18.5 mm pine boards
+  const xF = X_FLUSH, xB = xF - CD;                  // x = 526.3…556.3 (30.0 cm deep, front flush with niche)
+  const yR = Y_RIGHT, yL = Y_RIGHT + CW;             // y = 151.5…231.5 (80.0 cm wide)
+  const units = [[0.0, 59.86], [60.06, 119.92], [120.12, 180.0]];   // 2 mm real physical gap between stacked boxes
+  for (let u = 0; u < 3; u++) {
+    const [z0, z1] = units[u];
+    const mv = mats.vert[u], mh = mats.horiz[u];
+    // Subtle recessed shadow backing inside the 2 mm gap between stacked boxes (real 3D crease, not a drawn line)
+    if (u > 0) board(xB + .4, xF - .45, yR + .2, yL - .2, z0 - .20, z0, mats.seam, 0);
+    // Full-height vertical side panels (signature IKEA IVAR butt-joint construction: sides run full 60 cm height)
+    board(xB, xF, yR, yR + T, z0, z1, mv, .0016);                   // right side panel (flush against right wall)
+    board(xB, xF, yL - T, yL, z0, z1, mv, .0016);                   // left side panel (exposed toward bathrobe bay)
+    // Top and bottom horizontal panels butt-jointed *between* the two side panels
+    board(xB, xF, yR + T + .06, yL - T - .06, z0, z0 + T, mh, .0015);       // bottom panel
+    board(xB, xF, yR + T + .06, yL - T - .06, z1 - T, z1, mh, .0015);       // top panel
+    // Delicate painted-over butt-joint hairline on the front face where top/bottom meet the vertical sides
+    for (const yj of [yR + T, yL - T]) {
+      board(xF - .22, xF - .06, yj - .04, yj + .04, z0 + .08, z0 + T - .08, mats.joint, 0);
+      board(xF - .22, xF - .06, yj - .04, yj + .04, z1 - T + .08, z1 - .08, mats.joint, 0);
+    }
+    // Recessed fiberboard back panel (painted matte white)
+    board(xB + .4, xB + .9, yR + T, yL - T, z0 + T, z1 - T, mv, 0);
+    // 4 subtle recessed Allen/assembly bolt heads on the exposed left side face (just like IKEA photo #2)
+    for (const zb of [z0 + 1.0, z1 - 1.0]) for (const xb of [xF - 4.2, xB + 4.2]) {
+      if (L + zb >= CUT) continue;
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(.0042, .0042, .0018, 16), mats.bolt);
+      b.rotation.x = Math.PI / 2;
+      b.position.set(wx(xb), (L + zb) * S, wz(yL + .02));
+      ivarG.add(b);
+    }
+    // Top recessed dark-grey double-channel sliding track (tucked cleanly behind top board, thin 2.5 mm shadow reveal)
+    board(xF - 4.0, xF - 1.35, yR + T, yL - T, z1 - T - .42, z1 - T, mats.trackTop, 0);
+    // Bottom slim satin-grey aluminium double-channel rail resting on top of the bottom pine panel
+    board(xF - 3.9, xF - .95, yR + T, yL - T, z0 + T, z0 + T + .32, mats.trackBot, .0004);
+    // Adjustable interior pine shelf (painted matte white RAL 9010) at mid-height + 4 metal shelf pins
+    const shZ = z0 + 29.2;
+    board(xB + 1.0, xF - 4.6, yR + T + .15, yL - T - .15, shZ, shZ + 1.7, mh, .001);
+    for (const py of [yR + T + .2, yL - T - .2]) for (const px of [xB + 5, xF - 8]) {
+      if (L + shZ >= CUT) continue;
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(.0028, .0028, .008, 10), mats.bolt);
+      pin.rotation.x = Math.PI / 2; pin.position.set(wx(px), (L + shZ - .3) * S, wz(py)); ivarG.add(pin);
+    }
+
+    // Interior bathroom essentials (visible when sliding either door open; noGI so interiors stay crisp & light)
+    const intG = new THREE.Group(); intG.userData.noGI = true; G.fittings.add(intG);
+    const iMat = (col, rough = .88, extra = {}) => new THREE.MeshPhysicalMaterial({ color:col, roughness:rough, diffuseRoughness:rough > .6 ? .82 : .25, ...extra });
+    const foldedTowel = (y0, y1, zBase, h, col) => {
+      if (L + zBase + h >= CUT) return;
+      const tm = iMat(col, .95, { bumpMap:wovenTex, bumpScale:.55, sheen:.35, sheenRoughness:.85, sheenColor:0xf0eee9 });
+      const m = new THREE.Mesh(new RoundedBoxGeometry(20.5 * S, h * S, (y1 - y0) * S, 2, .011), tm);
+      m.position.set(wx(xB + 12.2), (L + zBase + h / 2) * S, wz((y0 + y1) / 2));
+      m.receiveShadow = true; intG.add(m);
+    };
+    const bottle = (x, y, zBase, r, h, col, clear = true) => {
+      if (L + zBase + h >= CUT) return;
+      const bm = iMat(col, clear ? .12 : .42, clear ? { clearcoat:1, clearcoatRoughness:.06, ior:1.5 } : {});
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * 1.04 * S, h * S, 16), bm);
+      m.position.set(wx(x), (L + zBase + h / 2) * S, wz(y)); m.receiveShadow = true; intG.add(m);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * .42 * S, r * .45 * S, 2.2 * S, 12), iMat(0x232425, .45));
+      cap.position.set(wx(x), (L + zBase + h + 1.1) * S, wz(y)); intG.add(cap);
+    };
+    const basket = (y0, y1, zBase, h, col = 0xc5b296) => {
+      if (L + zBase + h >= CUT) return;
+      const bm = iMat(col, .94, { bumpMap:wovenTex, bumpScale:1.2 });
+      const m = new THREE.Mesh(new RoundedBoxGeometry(22 * S, h * S, (y1 - y0) * S, 2, .009), bm);
+      m.position.set(wx(xB + 12.8), (L + zBase + h / 2) * S, wz((y0 + y1) / 2)); m.receiveShadow = true; intG.add(m);
+    };
+    if (u === 2) {                                   // top unit: spa towels + woven linen basket
+      for (const [k, c] of [[0, 0xded9cf], [1, 0xc7cac8], [2, 0xeae6dd]]) foldedTowel(yR + 5, yR + 33, z0 + T + k * 4.4, 4.2, c);
+      basket(yR + 43, yL - 5, z0 + T, 15, 0xc8b89e);
+      for (const [k, c] of [[0, 0xe6e3dc], [1, 0xd4d6d4]]) foldedTowel(yR + 5, yR + 34, shZ + 1.7 + k * 4.6, 4.4, c);
+      basket(yR + 44, yL - 5, shZ + 1.7, 13, 0xd4cec2);
+    } else if (u === 1) {                            // middle unit: skincare bottles, jars & folded hand towels
+      bottle(xB + 14, yR + 10, shZ + 1.7, 2.7, 15, 0x6f401d, true);
+      bottle(xB + 16, yR + 18, shZ + 1.7, 2.4, 13, 0xe7e4dc, false);
+      bottle(xB + 13, yR + 26, shZ + 1.7, 3.0, 11, 0x5c7264, true);
+      for (const [k, c] of [[0, 0xece9e2], [1, 0xc9cccb], [2, 0xe2dfd7]]) foldedTowel(yR + 43, yL - 6, shZ + 1.7 + k * 3.8, 3.6, c);
+      basket(yR + 5, yR + 34, z0 + T, 14, 0xbdb7ac);
+      bottle(xB + 15, yR + 46, z0 + T, 3.2, 17, 0xdcd9d1, false);
+      bottle(xB + 15, yR + 56, z0 + T, 2.8, 14, 0x6b3d1b, true);
+      bottle(xB + 14, yR + 65, z0 + T, 3.4, 12, 0xeae8e3, false);
+    } else {                                         // bottom unit: bath mats, spare rolls & tall bottles
+      for (const [k, c] of [[0, 0xd8d5ce], [1, 0xc5c8c7], [2, 0xe5e2da]]) foldedTowel(yR + 5, yR + 35, shZ + 1.7 + k * 4.5, 4.3, c);
+      for (const ry of [yR + 47, yR + 59, yR + 71]) for (const rz of [0, 10.2]) {
+        if (L + shZ + 1.7 + rz + 10 >= CUT) continue;
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(5.2 * S, 5.2 * S, 10 * S, 18), iMat(0xf4f3ef, .95));
+        roll.position.set(wx(xB + 13), (L + shZ + 1.7 + rz + 5) * S, wz(ry)); roll.receiveShadow = true; intG.add(roll);
+      }
+      basket(yR + 5, yR + 36, z0 + T, 16, 0xc4b59c);
+      bottle(xB + 14, yR + 47, z0 + T, 3.8, 20, 0xe6e4de, false);
+      bottle(xB + 15, yR + 58, z0 + T, 3.5, 18, 0x7c8e82, false);
+    }
+    batchGroup(intG);
+
+    // Two clickable flat, handle-less solid-pine sliding doors (closed by default; click to slide smoothly along track)
+    // Right door (vanity side) sits on FRONT track & slides left (+z); left door sits on REAR track & slides right (-z)
+    const dZ0 = z0 + T + .32, dZ1 = z1 - T - .22, dT = 1.35;
+    const dMatFront = mats.vert[(u + 1) % 3], dMatRear = mats.vert[(u + 2) % 3];
+    const addSliderDoor = (id, xa, xb, ya, yb, mat, slideCm) => {
+      const dg = new THREE.Group();
+      board(xa, xb, ya, yb, dZ0, dZ1, mat, .0014, dg);
+      const open = !!DOOR_OPEN[id];
+      dg.userData = { door:id, slideZ:slideCm * S, open, noGI:true };
+      dg.position.z = open ? dg.userData.slideZ : 0;
+      G.fittings.add(dg);
+    };
+    addSliderDoor(`IV${u}R`, xF - .8 - dT, xF - .8, yR + T + .08, yR + CW / 2 + 1.15, dMatFront, +36.4);
+    addSliderDoor(`IV${u}L`, xF - 2.4 - dT, xF - 2.4, yR + CW / 2 - 1.15, yL - T - .08, dMatRear, -36.4);
+  }
+
+  // 3. Left open bay (y = 231.5…270.4, 38.9 cm wide, full 182 cm height, NO shelves):
+  // Two simple hooks on the back wall (x = 522) near the top + one naturally draped light-grey terry bathrobe.
+  const hookG = new THREE.Group(); hookG.userData.noGI = true; G.fittings.add(hookG);
+  const hookZ = 168, hookYs = [244, 258];            // right hook empty & clearly visible; left hook holds the bathrobe
+  for (const hy of hookYs) {
+    if (L + hookZ >= CUT) continue;
+    const hg = new THREE.Group();
+    hg.position.set(wx(X_BACK + .3), (L + hookZ) * S, wz(hy));
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.012, .013, .005, 24), mats.hook);
+    base.rotation.z = -Math.PI / 2; base.position.x = .0025; hg.add(base);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.0042, .0048, .038, 16), mats.hook);
+    stem.rotation.z = -Math.PI / 2; stem.position.x = .021; hg.add(stem);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(.0042, .0042, .016, 16), mats.hook);
+    tip.position.set(.041, .0065, 0); tip.rotation.z = -.26; hg.add(tip);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(.0048, 16, 12), mats.hook);
+    cap.position.set(.044, .014, 0); hg.add(cap);
+    hg.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    hookG.add(hg);
+  }
+
+  // Ultra-realistic plush light-grey hooded terry-cotton bathrobe hung directly from its HOOD on the left hook:
+  // Soft pointed hood pinched over the peg with gravity-collapsed V-cowl opening flowing seamlessly into a deeply
+  // pleated full-length terry body, diagonal shoulder drapes with tucked folded sleeves, and surface-conforming
+  // waist belt & trailing ribbons computed directly from the shared draped body surface (zero clipping / zero blocks).
+  if (L + hookZ < CUT) {
+    const rg = new THREE.Group();
+    rg.position.set(wx(X_BACK + 2.6), (L + hookZ) * S, wz(258));   // origin sits right on the hook peg stem
+    const smooth = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const buildClothMesh = (nR, nS, evalPt) => {
+      const pos = [], uvs = [], col = [], idx = [];
+      for (let r = 0; r <= nR; r++) for (let s = 0; s <= nS; s++) {
+        const [x, y, z, u, v, ao] = evalPt(r, s, r / nR, s / nS);
+        pos.push(x, y, z); uvs.push(u, v); col.push(ao, ao, ao);
+      }
+      const st = nS + 1;
+      for (let r = 0; r < nR; r++) for (let s = 0; s < nS; s++) {
+        const a = r * st + s, b = a + st;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, mats.robe); m.castShadow = m.receiveShadow = true; rg.add(m); return m;
+    };
+
+    // Shared draped robe surface evaluator: v = 0 (crown of hood on hook, y = +0.012) → v = 1 (bottom hem, y = -1.14)
+    // ONE continuous garment surface from the pointed hood tip all the way to the hem, with a real indented
+    // collapsed hood cowl opening at v = 0.04..0.22 and deep organic gravity pleats down the full length!
+    const robeH = 1.15;
+    const bodyEval = (v, ang, lipScale = 1.0, extraR = 0.0) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang);                 // ang = 0: front (+x), ±PI: back (-x against wall)
+      // Hood (v = 0..0.21): pointed triangular teardrop hanging from the hook peg, pinching slightly at neckline (v ≈ 0.21),
+      // then flaring naturally across collapsed shoulders (v = 0.21..0.36), gently cinched at waist (v ≈ 0.54), full pleated skirt below
+      const fromHook = Math.pow(smooth(0, .24, v), .92);            // linear-ish pointed cone right at the hook (NOT a flat arch!)
+      const neckPinch = 1.0 - .16 * Math.exp(-Math.pow((v - .21) / .055, 2));
+      const shoulderSwell = smooth(.20, .38, v);
+      const waistCinch = 1.0 - .08 * Math.exp(-Math.pow((v - .54) / .09, 2));
+      const halfW = (.008 + .064 * fromHook + .046 * shoulderSwell + .022 * smooth(.52, 1.0, v)) * neckPinch * waistCinch * lipScale;
+      const halfD = (.008 + .044 * fromHook + .024 * shoulderSwell + .012 * smooth(.52, 1.0, v)) * neckPinch * waistCinch * lipScale;
+      const cx = .012 + .038 * fromHook + .018 * shoulderSwell + .006 * Math.sin(v * Math.PI);
+      const cz = -.006 * Math.sin(v * Math.PI * .9);
+
+      const frontMask = .28 + .72 * smooth(-.75, .28, ca);
+      // 1) Collapsed V-shaped hood cowl opening on the front of the hood (v = 0.035..0.23, centered at ang = 0):
+      // Deep narrow shadowed vertical hollow flanked by two thick rolled plush terry hood edges!
+      const hoodEnv = smooth(.025, .075, v) * (1 - smooth(.175, .245, v));
+      const hoodHollow = -.62 * Math.exp(-ang * ang * 9.5) * hoodEnv * smooth(-.1, .6, ca);
+      const hoodRim = +.26 * Math.exp(-Math.pow(Math.abs(ang) - .56, 2) * 14) * hoodEnv * smooth(-.2, .5, ca);
+
+      // 2) Flowing V-shaped shawl lapels continuing smoothly downward from the two hood edges (v = 0.21..0.52)
+      const lapelEnv = smooth(.18, .25, v) * (1 - smooth(.46, .56, v));
+      const lapelSpread = .46 * (1 - smooth(.20, .50, v) * .72);    // converges from hood edges down to chest wrap
+      const lapelRidge = +.16 * Math.exp(-Math.pow(Math.abs(ang + .06) - lapelSpread, 2) * 18) * lapelEnv * smooth(-.1, .5, ca);
+
+      // 3) Deep organic heavy-terry vertical drapery pleats (radiating down from hood/shoulders & deepening toward hem)
+      const foldAmp = (.18 + .82 * smooth(.08, .38, v)) * (.72 + .38 * smooth(.45, 1.0, v));
+      const drift = .18 * Math.sin(v * 3.6);
+      const p1 = Math.sin(ang * 3 + .42 + drift) * .23;
+      const p2 = Math.cos(ang * 5 - .65 - drift * 1.1) * .17;
+      const p3 = Math.sin(ang * 7 + 1.10 + drift * .7) * .095;
+      const p4 = Math.cos(ang * 9 - .3) * .04;
+
+      // 4) Front wrap-overlap crease below the V-neckline (v = 0.24..1.0)
+      const wAng = Math.atan2(Math.sin(ang + .14), Math.cos(ang + .14));
+      const overlap = (.12 * Math.tanh(wAng * 6) - .18 * Math.exp(-wAng * wAng * 38)) * smooth(.22, .34, v) * smooth(-.1, .5, ca);
+
+      const radMod = Math.max(.26, 1.0 + (p1 + p2 + p3 + p4) * foldAmp * frontMask + hoodHollow + hoodRim + lapelRidge + overlap);
+      let px = cx + ca * (halfD * radMod + extraR);
+      const pz = cz + sa * (halfW * radMod + extraR);
+      if (px < -.020) px = -.020 + (px + .020) * .12;               // rest softly against back wall
+      const hemWave = (.017 * Math.sin(ang * 2 + .5) + .011 * Math.cos(ang * 5 - .6) + .006 * Math.sin(ang * 7 + 1.0)) * Math.pow(v, 1.7);
+      const py = .012 - v * robeH + hemWave;
+
+      // Rich photographic vertex-AO: deep shadow inside collapsed hood hollow, dark fold valleys, bright crests
+      const valley = Math.min(0, (p1 + p2 + p3) * foldAmp * frontMask + overlap);
+      const ao = Math.max(.36, Math.min(1.04,
+        .98 + valley * .95 + hoodHollow * .85 - (1 - frontMask) * .10
+        - .07 * Math.exp(-Math.pow((v - .54) / .035, 2))
+      ));
+      return [px, py, pz, ao];
+    };
+
+    // 1 · SINGLE CONTINUOUS HOOD-TO-HEM DRAPED BATHROBE MESH (zero seams, zero helmet flaps, zero neck stump!)
+    const nR = 76, nS = 96;
+    buildClothMesh(nR, nS, (r, s, v, u) => {
+      const isLip = r >= nR - 1;
+      const vEff = isLip ? .994 : v;
+      const lipScale = r === nR ? .86 : r === nR - 1 ? .95 : 1.0;
+      const ang = (u - .5) * Math.PI * 2;                           // seam at ±PI (hidden against back wall), smooth across front (0)
+      const [px, py, pz, ao] = bodyEval(vEff, ang, lipScale, 0);
+      return [px, py + (r === nR ? .014 : 0), pz, u * 1.6, vEff * 2.8, isLip ? ao * .84 : ao];
+    });
+
+    // 2 · TWO SOFTLY DRAPED SLEEVES WITH TURNED-BACK TERRY CUFFS (emerging seamlessly from collapsed shoulders)
+    for (const sz of [-1, 1]) {
+      const slCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(.032, -.29, sz * .060),                   // starts cleanly inside dropped shoulder slope
+        new THREE.Vector3(.052, -.38, sz * .096),                   // gentle soft upper-arm drape
+        new THREE.Vector3(.058, -.52, sz * .108),                   // relaxed elbow fold nestled against body
+        new THREE.Vector3(.054, -.65, sz * .103),                   // forearm taper
+        new THREE.Vector3(.052, -.76, sz * .096),                   // folded terry cuff
+      ]);
+      const snR = 26, snS = 28;
+      buildClothMesh(snR, snS, (r, s, v, u) => {
+        const isEnd = r >= snR - 1;
+        const vEff = isEnd ? .992 : v;
+        const c = slCurve.getPointAt(vEff);
+        const ang = u * Math.PI * 2, ca = Math.cos(ang), sa = Math.sin(ang);
+        const inCuff = smooth(.80, .84, vEff);
+        const cuffBump = inCuff * .005 * (r === snR ? -1.5 : 1.0);
+        // Taper top smoothly into shoulder so there is zero hard cylinder rim
+        const topBlend = smooth(0, .14, vEff);
+        const rBase = (.018 + .016 * topBlend - .005 * vEff) * (r === snR ? .75 : 1.0) + cuffBump;
+        const wrinkle = 1 + (.14 * Math.sin(ang * 3 + vEff * 4.5 * sz) + .08 * Math.cos(vEff * 16 + ang * 2)) * smooth(.10, .75, vEff) * (1 - .45 * inCuff);
+        let px = c.x + ca * rBase * .72 * wrinkle;
+        if (px < -.020) px = -.020 + (px + .020) * .15;
+        const pz = c.z + sa * rBase * .90 * wrinkle;
+        const py = c.y + (r === snR ? .012 : 0) + .004 * Math.sin(ang * 2) * vEff;
+        const crease = Math.sin(ang * 3 + vEff * 4.5 * sz) * .14;
+        const cuffSeam = -.14 * Math.exp(-Math.pow((vEff - .82) / .018, 2));
+        const ao = Math.max(.52, Math.min(1.02, .94 + crease * .7 + cuffSeam - (ca < -.3 ? .14 : 0) - (isEnd ? .26 : 0)));
+        return [px, py, pz, u * .75, vEff * 1.3, ao];
+      });
+    }
+
+    // 3 · SURFACE-CONFORMING WAIST BELT + KNOT + TWO TRAILING RIBBONS (computed directly off bodyEval so zero clipping!)
+    const addRibbon = (pts, halfW, thick, twistFn, shadeLo, shadeHi) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const rnR = 26, rnS = 14, frames = curve.computeFrenetFrames(rnR, false);
+      buildClothMesh(rnR, rnS, (r, s, v, u) => {
+        const c = curve.getPointAt(v), tang = frames.tangents[r];
+        const side = new THREE.Vector3().crossVectors(new THREE.Vector3(1, 0, 0), tang).normalize();
+        const out = new THREE.Vector3().crossVectors(tang, side).normalize();
+        const tw = twistFn ? twistFn(v) : 0, ct = Math.cos(tw), st = Math.sin(tw);
+        const axW = side.clone().multiplyScalar(ct).addScaledVector(out, st);
+        const axT = out.clone().multiplyScalar(ct).addScaledVector(side, -st);
+        const a = u * Math.PI * 2, w = halfW * (.86 + .14 * Math.sin(v * Math.PI)), th = thick;
+        const p = c.clone().addScaledVector(axW, Math.sin(a) * w).addScaledVector(axT, Math.cos(a) * th);
+        const ao = shadeLo + (shadeHi - shadeLo) * (.5 + .5 * Math.cos(a));
+        return [p.x, p.y, p.z, u * .35, v * 1.4, ao];
+      });
+    };
+    // Horizontal waist belt hugging the exact front pleats at v = 0.54 (ang = -1.35..+1.35)
+    const beltPts = [];
+    for (let k = 0; k <= 12; k++) {
+      const a = -1.35 + (k / 12) * 2.70;
+      const [bx, by, bz] = bodyEval(.54 + .008 * Math.cos(a * 2), a, 1.0, .007);
+      beltPts.push([bx, by, bz]);
+    }
+    addRibbon(beltPts, .016, .0055, () => 0, .78, .99);
+    // Soft loosely tied knot sitting cleanly outside the front waist at ang = 0.16
+    const [kx, ky, kz] = bodyEval(.545, .16, 1.0, .013);
+    addRibbon([[kx - .006, ky + .012, kz - .014], [kx + .009, ky, kz + .004], [kx - .004, ky - .014, kz + .016]], .013, .007, () => .45, .80, 1.0);
+    addRibbon([[kx - .006, ky + .010, kz + .016], [kx + .010, ky - .002, kz - .002], [kx - .004, ky - .016, kz - .014]], .013, .007, () => -.45, .76, .96);
+    // Two long, naturally draping terry belt tails cascading cleanly outside the front folds
+    const tailPts = (a0, a1, v1, off) => {
+      const pts = [];
+      for (let k = 0; k <= 8; k++) {
+        const t = k / 8, vv = .555 + t * (v1 - .555), aa = a0 + (a1 - a0) * t + .06 * Math.sin(t * 5.2);
+        const [tx, ty, tz] = bodyEval(vv, aa, 1.0, off + .004 * Math.sin(t * Math.PI));
+        pts.push([tx, ty, tz]);
+      }
+      return pts;
+    };
+    addRibbon(tailPts(.20, .30, .89, .011), .015, .0045, v => .22 * Math.sin(v * 5), .80, 1.02);
+    addRibbon(tailPts(.11, .02, .82, .010), .014, .0045, v => -.28 * Math.sin(v * 4.5 + .5), .76, .96);
+
+    hookG.add(rg);
+  }
 }
 // Column radiator (IRSAP Tesi) or towel warmer (IRSAP Kart) instead of a plain box
 function radiatorDetail(poly, z0, z1, mk) {
@@ -2459,7 +2927,7 @@ function buildFittings() {
     const m = new THREE.Mesh(g, M[mk]); m.position.set(wx(cx), (z0 + z1) / 2 * S, wz(cy)); G.fittings.add(m);
   }
   buildPeninsulaSlab(); buildKitchenSink(); buildKitchenFronts(); buildSplashback(); buildEntryWardrobe(); buildMasterWardrobe();
-  buildBathDetails();
+  buildBathDetails(); buildBath2Niche();
   for (const p of PLAN.panels) panel(p);
   { const L = lvl(436, 5); addGloss('y', 0, 366, 506, L, 240 + L, 1); }   // shower back wall reflects for real up close
   // JYSK REJSBY 50 × 100 cm organic frameless wall mirror (72 uniform arc-length C∞ contour points traced directly
@@ -2657,7 +3125,12 @@ function buildDoors() {
   });
 }
 function toggleDoor(id) {
-  if (id.startsWith('WR') || id.startsWith('WM')) { DOOR_OPEN[id] = !DOOR_OPEN[id]; syncWardrobe(); return; }   // wardrobe door: swing
+  if (id.startsWith('WR') || id.startsWith('WM') || id.startsWith('IV')) {
+    DOOR_OPEN[id] = !DOOR_OPEN[id];
+    // On a 2-door IVAR cabinet, opening one sliding panel slides the sibling panel closed so the bay opens cleanly
+    if (id.startsWith('IV') && DOOR_OPEN[id]) DOOR_OPEN[id.slice(0, 3) + (id[3] === 'L' ? 'R' : 'L')] = false;
+    syncWardrobe(); return;
+  }   // wardrobe / IVAR cabinet door: swing or slide
   DOOR_OPEN[id] = !doorOpen(id);
   if (id[0] === 'S') buildDoors();               // pocket door: redraw
   else for (const p of G.doors.children) if (p.userData.door === id) {
@@ -2679,6 +3152,11 @@ function animateDoors(dt) {                      // swing toward the target angl
     if (u.swing !== undefined) {
       const ta = u.open ? u.swing : 0, da = ta - p.rotation.y;
       if (Math.abs(da) > .003) { p.rotation.y += da * Math.min(1, dt * 6); moving = true; } else p.rotation.y = ta;
+      continue;
+    }
+    if (u.slideZ !== undefined) {
+      const tz = u.open ? u.slideZ : 0, dz = tz - p.position.z;
+      if (Math.abs(dz) > .0005) { p.position.z += dz * Math.min(1, dt * 6); moving = true; } else p.position.z = tz;
       continue;
     }
     if (u.slide === undefined) continue;
@@ -5293,7 +5771,7 @@ function sunLabel(t) { const m = Math.round((7 + 12 * t) * 4) / 4, h = Math.floo
 const _sunC = new THREE.Color();
 function sunLight(d) { return { intensity:NIGHT ? 0 : 6 + 3 * d.y, color:_sunC.setHSL(.09, .6 - .35 * d.y, .78 + .12 * d.y) }; }
 const GI = (() => {
-  const cfg = IS_MOBILE ? { step:.5, ny:6, rw:8, rh:8, dt:10, iters:44 } : { step:.4, ny:7, rw:12, rh:8, dt:16, iters:60 };
+  const cfg = IS_MOBILE ? { step:.5, ny:6, rw:8, rh:8, dt:12, iters:44 } : { step:.4, ny:7, rw:12, rh:8, dt:renderer.capabilities.maxTextureSize >= 8192 ? 24 : 16, iters:60 };
   Object.assign(cfg, { expK:5.1, lRef:.08, expP:.75, wb:.48, tooSlow:160 });   // exposure expK where a white wall would read lRef; preserve rich warm natural wood bounce (wb .48)
   const st = { on:false, failed:!renderer.capabilities.isWebGL2, exposure:8, cfg, n:0, todo:0, tris:0, ms:0, rev:0 };
   const X0 = -40, Y0 = -46, X1 = 1104, Y1 = 903, H0 = .3, H1 = 2.92;    // plan cm / metres: the flat including its outer walls
@@ -5566,17 +6044,17 @@ const GI = (() => {
         }`),
       // same for the distance map: mean and mean square of what the probe sees around each direction
       dep:mat(`uniform float uMax;
-        uniform int uOdd;
         void main() {
           ivec2 px = ivec2(gl_FragCoord.xy), t = px / ${cfg.dt};
           vec3 d = octDir(px - t * ${cfg.dt}, ${cfg.dt}.0); vec2 s = vec2(0.0); float ws = 0.0;
-          for (int i = uOdd; i < NR; i += 2) {      // every other ray, the other half next round: half the work
-            float r = min(abs(ray(t, i).a), uMax), w = pow(max(0.0, dot(d, fib(float(i)))), 50.0);
+          for (int i = 0; i < NR; i++) {            // full ray set + sharp lobe (pow 64) stops grazing room rays bleeding across closed doors
+            float r = min(abs(ray(t, i).a), uMax), w = pow(max(0.0, dot(d, fib(float(i)))), 64.0);
             s += vec2(r, r * r) * w; ws += w;
           }
           vec4 prev = texelFetch(tPrev, px, 0);
-          gl_FragColor = vec4(mix(prev.rg, ws > 1e-3 ? s / ws : prev.rg, uA), 0.0, 1.0);
-        }`, { uMax:{ value:1.5 * Math.hypot(cfg.step, sy, cfg.step) }, uOdd:{ value:0 } }),
+          float a = ws > 1e-4 ? uA * clamp(ws * 6.0, 0.0, 1.0) : 0.0;
+          gl_FragColor = vec4(mix(prev.rg, ws > 1e-4 ? s / ws : prev.rg, a), 0.0, 1.0);
+        }`, { uMax:{ value:1.15 * Math.hypot(cfg.step, sy, cfg.step) } }),
       // four bytes per probe for the CPU: its mean light level (log scale), whether it is usable, its colour
       sum:mat(`void main() {
           ivec2 t = ivec2(gl_FragCoord.xy) * ${GI_IT}; vec3 s = vec3(0.0);
@@ -5605,7 +6083,7 @@ const GI = (() => {
     P.irr.uniforms.tPrev.value = T.irr[0].texture; P.irr.uniforms.uA.value = a; pass(P.irr, T.irr[1]);
     T.irr.reverse(); GIU.giIrr.value = T.irr[0].texture;
     if (depTodo > 0) {
-      P.dep.uniforms.tPrev.value = T.dep[0].texture; P.dep.uniforms.uA.value = a; P.dep.uniforms.uOdd.value = st.n & 1; pass(P.dep, T.dep[1]);
+      P.dep.uniforms.tPrev.value = T.dep[0].texture; P.dep.uniforms.uA.value = a; pass(P.dep, T.dep[1]);
       T.dep.reverse(); GIU.giDep.value = T.dep[0].texture; depTodo--;
     }
     st.n++; st.todo--;
